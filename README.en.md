@@ -2,9 +2,9 @@
 
 [Русский](README.md) | **English**
 
-[![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f)](https://prorab228.github.io/kontr-ai-chat/)
-[![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![No build](https://img.shields.io/badge/build-none-brightgreen)](#quick-start)
+[![Demo](docs/badges/demo.svg)](https://prorab228.github.io/kontr-ai-chat/)
+[![MIT](docs/badges/mit.svg)](LICENSE)
+[![No build](docs/badges/no-build.svg)](#quick-start)
 [![Tests](https://github.com/prorab228/kontr-ai-chat/actions/workflows/test.yml/badge.svg)](https://github.com/prorab228/kontr-ai-chat/actions/workflows/test.yml)
 
 A small standalone AI chat built with plain ES modules: message panel, streaming,

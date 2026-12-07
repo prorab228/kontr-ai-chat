@@ -2,9 +2,9 @@
 
 **Русский** | [English](README.en.md)
 
-[![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f)](https://prorab228.github.io/kontr-ai-chat/)
-[![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![No build](https://img.shields.io/badge/build-none-brightgreen)](#быстрый-старт)
+[![Demo](docs/badges/demo.svg)](https://prorab228.github.io/kontr-ai-chat/)
+[![MIT](docs/badges/mit.svg)](LICENSE)
+[![No build](docs/badges/no-build.svg)](#быстрый-старт)
 [![Tests](https://github.com/prorab228/kontr-ai-chat/actions/workflows/test.yml/badge.svg)](https://github.com/prorab228/kontr-ai-chat/actions/workflows/test.yml)
 
 Небольшой самостоятельный ИИ-чат на обычных ES-модулях: панель сообщений,
