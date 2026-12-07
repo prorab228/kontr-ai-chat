@@ -13,6 +13,9 @@ import { AiChatPanel } from '../ui/ChatPanel.js';
 import { AiSettingsModal } from '../ui/SettingsModal.js';
 import { loadAiSettings } from '../providers/settings.js';
 import { COMPACT_TOOL, COMPACT_TOOL_NAME, COMPACT_NUDGE_PREFIX, compactMessages, shouldNudgeCompact } from './compaction.js';
+import { IndexedDBStore } from '../history/IndexedDBStore.js';
+import { MemoryStore } from '../history/MemoryStore.js';
+import { createHistoryId, titleFromTranscript, cloneMessagesForHistory, HISTORY_VERSION } from '../history/conversation.js';
 
 const MAX_ITER = 300;               // шагов на один ход
 const MAX_IDENTICAL_CALLS = 4;      // один и тот же вызов подряд — считаем зацикливанием
@@ -124,6 +127,16 @@ export class ChatSession {
         this._sending = false;
         this._stopRequested = false;
         this._runId = 0;
+        this._idleWaiters = [];
+        // История диалогов (IndexedDB по умолчанию; хост может дать свой store).
+        this.historyEnabled = host.history !== false && !!host.history;
+        this.historyNamespace = (host.history && typeof host.history === 'object' && host.history.namespace)
+            || 'default';
+        this.historyStore = (host.history && typeof host.history === 'object' && host.history.store) || null;
+        this.historyId = null;
+        this.historyCreatedAt = null;
+        this._historyReady = null;
+        this._savingHistory = null;
         // Телеметрия usage за сессию.
         this.usage = emptyUsageStats();
         // Одно напоминание о сжатии за сессию, чтобы не спамить модель.
@@ -143,12 +156,15 @@ export class ChatSession {
         this.panel = new AiChatPanel({
             container: host.container,
             onSend: () => this._trySend(),
-            onNewChat: () => this._clearChat(),
+            onNewChat: () => this.newChat(),
             onModelMenu: () => this._openModelMenu(),
             onSettings: () => this.settingsModal.open(this.providerId),
             onAttachFiles: (files) => this._addAttachments(files),
             onRemoveAttachment: (id) => this._removeAttachment(id),
-            onImageClick: host.onImageClick
+            onImageClick: host.onImageClick,
+            onHistoryOpen: (id) => this.openConversation(id),
+            onHistoryDelete: (id) => this.deleteConversation(id),
+            onHistoryClear: () => this.clearHistory()
         });
 
         if (!this.panel.available) {
@@ -168,6 +184,7 @@ export class ChatSession {
         }
 
         this.panel.init();
+        this.panel.setHistoryEnabled(this.historyEnabled);
         this.panel.setUsageVisible(loadAiSettings().showUsageBar !== false);
         this.panel.renderRoleMenu(Object.values(ROLES), (roleId) => this.setRole(roleId));
         this.panel.setRole(getRole(this.roleId));
@@ -195,12 +212,26 @@ export class ChatSession {
         await this._refreshModels();
         this._syncModel();
         this._showWelcome();
+        await this._initHistory();
 
         console.log(
             `[AI] Ассистент готов: ${this.providerId || '—'}/${this.modelId || '—'}, ` +
             `транспорт: ${this.client.isDesktop ? 'встроенный прокси' : 'браузер'}, ` +
             `провайдеров: ${this.client.providers.length}, подключено: ${this._connectedProviders().length}`
         );
+    }
+
+    async _initHistory() {
+        if (!this.historyEnabled) return;
+        try {
+            if (!this.historyStore) this.historyStore = new IndexedDBStore();
+            const items = await this.historyStore.list(this.historyNamespace);
+            this.panel.renderHistoryList(items, this.historyId);
+        } catch (err) {
+            console.warn('[AI] История недоступна, работаю без сохранения:', err);
+            this.historyStore = new MemoryStore();
+            this.panel.renderHistoryList([], this.historyId);
+        }
     }
 
     /** Провайдеры, к которым уже есть доступ: свой ключ, локальная модель или аккаунт. */
@@ -578,7 +609,15 @@ export class ChatSession {
             this._cancelThinking();
             this.panel.setBusy(false);
             this.panel.focusInput();
+            this.saveHistory().catch(() => {});
+            const waiters = this._idleWaiters.splice(0);
+            for (const resolve of waiters) resolve();
         }
+    }
+
+    _waitForIdle() {
+        if (!this._sending) return Promise.resolve();
+        return new Promise((resolve) => this._idleWaiters.push(resolve));
     }
 
     _params() {
@@ -1195,6 +1234,148 @@ export class ChatSession {
         this.panel.resetUsage();
         this.panel.setAttachments([]);
         this._showWelcome();
+    }
+
+    // ======================================================================
+    //  История диалогов
+    // ======================================================================
+    async saveHistory() {
+        if (!this.historyEnabled || !this.historyStore) return;
+        const transcript = this.panel?.getTranscript ? this.panel.getTranscript() : [];
+        if (!this.messages.length && !transcript.length) return;
+        if (this._savingHistory) return this._savingHistory;
+
+        const conversation = {
+            id: this.historyId || createHistoryId(),
+            namespace: this.historyNamespace,
+            title: titleFromTranscript(transcript),
+            createdAt: this.historyCreatedAt || Date.now(),
+            updatedAt: Date.now(),
+            version: HISTORY_VERSION,
+            messages: cloneMessagesForHistory(this.messages),
+            display: transcript
+        };
+
+        this._savingHistory = (async () => {
+            try {
+                const saved = await this.historyStore.save(conversation);
+                this.historyId = saved.id || conversation.id;
+                this.historyCreatedAt = saved.createdAt || conversation.createdAt;
+                await this._refreshHistoryList();
+            } catch (err) {
+                console.warn('[AI] Не удалось сохранить историю:', err);
+            } finally {
+                this._savingHistory = null;
+            }
+        })();
+        return this._savingHistory;
+    }
+
+    async _refreshHistoryList() {
+        if (!this.historyEnabled || !this.historyStore) return;
+        try {
+            const items = await this.historyStore.list(this.historyNamespace);
+            this.panel.renderHistoryList(items, this.historyId);
+        } catch (err) {
+            console.warn('[AI] Не удалось прочитать историю:', err);
+        }
+    }
+
+    async listConversations() {
+        if (!this.historyEnabled || !this.historyStore) return [];
+        return this.historyStore.list(this.historyNamespace);
+    }
+
+    async newChat() {
+        if (this._sending) {
+            this.stop();
+            await this._waitForIdle();
+        }
+        await this.saveHistory();
+        this.historyId = null;
+        this.historyCreatedAt = null;
+        this._clearChat();
+        await this._refreshHistoryList();
+    }
+
+    async openConversation(id) {
+        if (!this.historyEnabled || !this.historyStore || !id || id === this.historyId) return;
+        // Не переключаемся посреди стрима: останавливаем и ждём завершения хода.
+        if (this._sending) {
+            this.stop();
+            await this._waitForIdle();
+        }
+        await this.saveHistory();
+        const conversation = await this.historyStore.load(this.historyNamespace, id);
+        if (!conversation) return;
+
+        this.messages = Array.isArray(conversation.messages)
+            ? JSON.parse(JSON.stringify(conversation.messages))
+            : [];
+        this.historyId = conversation.id;
+        this.historyCreatedAt = conversation.createdAt || Date.now();
+        this.attachments = [];
+        this._attachmentSeq = 0;
+        this.usage = emptyUsageStats();
+        this._compactNudged = false;
+        this._uuidToAlias = new Map();
+        this._aliasToUuid = new Map();
+        this._aliasSeq = 0;
+        this.panel.resetUsage();
+        this.panel.setAttachments([]);
+        this.panel.renderTranscript(conversation.display || []);
+        await this._refreshHistoryList();
+        this.panel.focusInput();
+    }
+
+    async deleteConversation(id) {
+        if (!this.historyEnabled || !this.historyStore || !id) return;
+        if (!(await this._confirm('Удалить выбранный диалог?', 'Удаление диалога'))) return;
+        if (this._sending) {
+            this.stop();
+            await this._waitForIdle();
+        }
+        if (id === this.historyId) {
+            this.historyId = null;
+            this.historyCreatedAt = null;
+            this._clearChat();
+        }
+        await this.historyStore.delete(this.historyNamespace, id);
+        await this._refreshHistoryList();
+    }
+
+    async clearHistory() {
+        if (!this.historyEnabled || !this.historyStore) return;
+        if (!(await this._confirm('Очистить всю историю диалогов?', 'Очистка истории'))) return;
+        if (this._sending) {
+            this.stop();
+            await this._waitForIdle();
+        }
+        await this.historyStore.clear(this.historyNamespace);
+        this.historyId = null;
+        this.historyCreatedAt = null;
+        this._clearChat();
+        await this._refreshHistoryList();
+    }
+
+    async setHistoryNamespace(namespace) {
+        if (!namespace || namespace === this.historyNamespace) return;
+        if (this._sending) {
+            this.stop();
+            await this._waitForIdle();
+        }
+        await this.saveHistory();
+        this.historyNamespace = namespace;
+        this.historyId = null;
+        this.historyCreatedAt = null;
+        this._clearChat();
+        await this._initHistory();
+    }
+
+    async _confirm(text, title) {
+        const confirm = this.editor && this.editor.confirm;
+        if (typeof confirm === 'function') return !!(await confirm(text, title));
+        return typeof window !== 'undefined' ? window.confirm(text) : false;
     }
 
     /** Перевод строки интерфейса (русский — исходный язык). */

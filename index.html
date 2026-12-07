@@ -25,7 +25,8 @@
         import { createChat } from './src/createChat.js';
 
         const chat = createChat({
-            container: document.getElementById('aiContent')
+            container: document.getElementById('aiContent'),
+            history: { namespace: 'public' }
         });
 
         // Для отладки из консоли.

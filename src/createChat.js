@@ -16,6 +16,7 @@ export function createChat(options = {}) {
         defaultRoleId,
         tools,
         providers,
+        history,
         auth,
         translate,
         model,
@@ -32,6 +33,7 @@ export function createChat(options = {}) {
         container,
         mcpManager: tools || null,
         providers: Array.isArray(providers) ? providers : [],
+        history: history === true ? { namespace: 'default' } : history,
         accountManager: auth ? { auth } : null,
         translator: translate ? { translateDynamic: translate } : null,
         parametricModel: model || null,
@@ -58,6 +60,12 @@ export function createChat(options = {}) {
         sendMessage: (text) => session.sendMessage(text),
         setRole: (roleId) => session.setRole(roleId),
         scrollBottom: () => session.panel && session.panel.scrollBottom(),
+        newChat: () => session.newChat(),
+        openConversation: (id) => session.openConversation(id),
+        deleteConversation: (id) => session.deleteConversation(id),
+        clearHistory: () => session.clearHistory(),
+        setHistoryNamespace: (namespace) => session.setHistoryNamespace(namespace),
+        listConversations: () => session.listConversations(),
         get providerId() { return session.providerId; }
     };
 }

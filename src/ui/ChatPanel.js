@@ -22,6 +22,31 @@ function escapeHtml(text) {
         .replace(/>/g, '&gt;');
 }
 
+function escapeAttr(text) {
+    return escapeHtml(text).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function historyDateLabel(timestamp) {
+    const date = new Date(Number(timestamp) || Date.now());
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const diff = Math.round((today - day) / 86400000);
+    if (diff === 0) return 'Сегодня';
+    if (diff === 1) return 'Вчера';
+    return date.toLocaleDateString('ru-RU', {
+        day: 'numeric',
+        month: 'short',
+        ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {})
+    });
+}
+
+function historyTime(timestamp) {
+    const date = new Date(Number(timestamp) || 0);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}
+
 /** Инлайн-разметка внутри уже экранированной строки. */
 function formatInline(text) {
     return text
@@ -153,67 +178,91 @@ function plural(count, one, few, many) {
 }
 
 const CHAT_TEMPLATE = `
-    <div class="ai-chat-history" id="aiChatHistory"></div>
-
-    <div class="ai-composer" id="aiComposer">
-        <button id="aiScrollDownBtn" type="button" class="ai-scroll-down" hidden
-                aria-label="К последнему сообщению"
-                data-tooltip-title="К последнему сообщению">
-            <i class="fas fa-arrow-down"></i>
-        </button>
-        <div class="ai-attachments" id="aiAttachments" style="display: none;"></div>
-
-        <textarea id="aiChatInput"
-                  class="ai-composer__input"
-                  rows="1"
-                  placeholder="Сообщение…"></textarea>
-
-        <div class="ai-composer__bar">
-            <button id="aiNewChatBtn" class="ai-icon-btn" data-tooltip-title="Новый диалог">
-                <i class="fas fa-plus"></i>
-            </button>
-            <button id="aiAttachBtn" class="ai-icon-btn" data-tooltip-title="Прикрепить файл или изображение">
-                <i class="fas fa-paperclip"></i>
-            </button>
-            <button id="aiModelBtn" class="ai-model-pill" data-tooltip-title="Модель">
-                <span id="aiModelLabel">Подключить модель</span>
-                <i class="fas fa-chevron-down"></i>
-            </button>
-            <div class="dropdown" id="aiRoleBar">
-                <button id="aiRoleBtn" class="ai-model-pill dropdown-toggle"
-                        style="max-width: none;"
-                        data-tooltip-title="Роль ассистента">
-                    <i class="fas fa-wrench" id="aiRoleIcon"></i>
-                    <span id="aiRoleLabel">Инженер</span>
-                    <i class="fas fa-chevron-down"></i>
+    <div class="ai-shell">
+        <aside class="ai-history-sidebar" id="aiHistorySidebar" hidden>
+            <div class="ai-history-head">
+                <span class="ai-history-title">История</span>
+                <button id="aiHistoryNewBtn" class="ai-icon-btn" type="button"
+                        data-tooltip-title="Новый диалог">
+                    <i class="fas fa-plus"></i>
                 </button>
-                <div class="dropdown-menu" id="aiRoleMenu" style="min-width: 320px; max-width: 360px;"></div>
             </div>
-            <button id="aiChatSendBtn" class="ai-send-circle" data-tooltip-title="Отправить">
-                <i class="fas fa-arrow-up"></i>
-            </button>
+            <div class="ai-history-list" id="aiHistoryList"></div>
+            <div class="ai-history-foot">
+                <button id="aiHistoryClearBtn" class="ai-history-clear" type="button">
+                    Очистить историю
+                </button>
+            </div>
+        </aside>
+
+        <div class="ai-main">
+            <div class="ai-chat-history" id="aiChatHistory"></div>
+
+            <div class="ai-composer" id="aiComposer">
+                <button id="aiScrollDownBtn" type="button" class="ai-scroll-down" hidden
+                        aria-label="К последнему сообщению"
+                        data-tooltip-title="К последнему сообщению">
+                    <i class="fas fa-arrow-down"></i>
+                </button>
+                <div class="ai-attachments" id="aiAttachments" style="display: none;"></div>
+
+                <textarea id="aiChatInput"
+                          class="ai-composer__input"
+                          rows="1"
+                          placeholder="Сообщение…"></textarea>
+
+                <div class="ai-composer__bar">
+                    <button id="aiNewChatBtn" class="ai-icon-btn" data-tooltip-title="Новый диалог">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button id="aiHistoryToggleBtn" class="ai-icon-btn" type="button"
+                            data-tooltip-title="История" hidden>
+                        <i class="fas fa-clock-rotate-left"></i>
+                    </button>
+                    <button id="aiAttachBtn" class="ai-icon-btn" data-tooltip-title="Прикрепить файл или изображение">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <button id="aiModelBtn" class="ai-model-pill" data-tooltip-title="Модель">
+                        <span id="aiModelLabel">Подключить модель</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown" id="aiRoleBar">
+                        <button id="aiRoleBtn" class="ai-model-pill dropdown-toggle"
+                                style="max-width: none;"
+                                data-tooltip-title="Роль ассистента">
+                            <i class="fas fa-wrench" id="aiRoleIcon"></i>
+                            <span id="aiRoleLabel">Инженер</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu" id="aiRoleMenu" style="min-width: 320px; max-width: 360px;"></div>
+                    </div>
+                    <button id="aiChatSendBtn" class="ai-send-circle" data-tooltip-title="Отправить">
+                        <i class="fas fa-arrow-up"></i>
+                    </button>
+                </div>
+
+                <input type="file" id="aiFileInput" multiple hidden
+                       accept="image/*,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yml,.yaml,.log,.ini,.toml,.sql,.sh,.ps1,.gcode,.dxf">
+            </div>
+
+            <div class="ai-usage-bar" id="aiUsageBar" hidden
+                 data-tooltip-title="Расход токенов"
+                 data-tooltip-panel
+                 data-tooltip-delay="150">
+                <span class="ai-usage-bar__item">
+                    <i class="fas fa-clock"></i>
+                    <span id="aiUsagePace">—</span>
+                </span>
+                <span class="ai-usage-bar__item">
+                    <i class="fas fa-database"></i>
+                    <span id="aiUsageTokens">—</span>
+                </span>
+                <span class="ai-usage-bar__item ai-usage-bar__item--end">
+                    <i class="fas fa-chart-pie"></i>
+                    <span id="aiUsageContext">—</span>
+                </span>
+            </div>
         </div>
-
-        <input type="file" id="aiFileInput" multiple hidden
-               accept="image/*,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yml,.yaml,.log,.ini,.toml,.sql,.sh,.ps1,.gcode,.dxf">
-    </div>
-
-    <div class="ai-usage-bar" id="aiUsageBar" hidden
-         data-tooltip-title="Расход токенов"
-         data-tooltip-panel
-         data-tooltip-delay="150">
-        <span class="ai-usage-bar__item">
-            <i class="fas fa-clock"></i>
-            <span id="aiUsagePace">—</span>
-        </span>
-        <span class="ai-usage-bar__item">
-            <i class="fas fa-database"></i>
-            <span id="aiUsageTokens">—</span>
-        </span>
-        <span class="ai-usage-bar__item ai-usage-bar__item--end">
-            <i class="fas fa-chart-pie"></i>
-            <span id="aiUsageContext">—</span>
-        </span>
     </div>
 `;
 
@@ -226,6 +275,7 @@ export class AiChatPanel {
             this.root.innerHTML = CHAT_TEMPLATE;
         }
         this._ensureCodeStyles();
+        this._ensureHistoryStyles();
 
         const q = (id) => (this.root ? this.root.querySelector(`#${id}`) : null);
         this.history = q('aiChatHistory');
@@ -248,6 +298,11 @@ export class AiChatPanel {
         this.usageTokens = q('aiUsageTokens');
         this.usageContext = q('aiUsageContext');
         this.scrollDownBtn = q('aiScrollDownBtn');
+        this.historySidebar = q('aiHistorySidebar');
+        this.historyList = q('aiHistoryList');
+        this.historyNewBtn = q('aiHistoryNewBtn');
+        this.historyClearBtn = q('aiHistoryClearBtn');
+        this.historyToggleBtn = q('aiHistoryToggleBtn');
 
         this._modelMenu = null;
         this._outsideHandler = null;
@@ -256,6 +311,9 @@ export class AiChatPanel {
         this._usageStarted = false;
         // Автопрокрутка включена, пока пользователь сам не ушёл вверх.
         this._stick = true;
+        this._transcript = [];
+        this._replaying = false;
+        this._historyEnabled = false;
 
         this.available = !!(this.history && this.input && this.sendBtn && this.composer);
     }
@@ -267,6 +325,16 @@ export class AiChatPanel {
         link.id = 'ai-chat-code-css';
         link.rel = 'stylesheet';
         link.href = new URL('./chat-code.css', import.meta.url).href;
+        document.head.appendChild(link);
+    }
+
+    /** Стили истории и общей оболочки чата. */
+    _ensureHistoryStyles() {
+        if (document.getElementById('ai-chat-history-css')) return;
+        const link = document.createElement('link');
+        link.id = 'ai-chat-history-css';
+        link.rel = 'stylesheet';
+        link.href = new URL('./history.css', import.meta.url).href;
         document.head.appendChild(link);
     }
 
@@ -290,6 +358,33 @@ export class AiChatPanel {
         }
         if (this.newChatBtn) {
             this.newChatBtn.addEventListener('click', () => this.handlers.onNewChat && this.handlers.onNewChat());
+        }
+        if (this.historyNewBtn) {
+            this.historyNewBtn.addEventListener('click', () => this.handlers.onNewChat && this.handlers.onNewChat());
+        }
+        if (this.historyClearBtn) {
+            this.historyClearBtn.addEventListener('click', () => this.handlers.onHistoryClear && this.handlers.onHistoryClear());
+        }
+        if (this.historyToggleBtn && this.historySidebar) {
+            this.historyToggleBtn.addEventListener('click', () => {
+                this.historySidebar.hidden = !this.historySidebar.hidden;
+            });
+        }
+        if (this.historyList) {
+            this.historyList.addEventListener('click', (event) => {
+                const remove = event.target.closest('[data-history-delete]');
+                if (remove) {
+                    event.stopPropagation();
+                    if (this.handlers.onHistoryDelete) {
+                        this.handlers.onHistoryDelete(remove.dataset.historyDelete);
+                    }
+                    return;
+                }
+                const open = event.target.closest('[data-history-id]');
+                if (open && this.handlers.onHistoryOpen) {
+                    this.handlers.onHistoryOpen(open.dataset.historyId);
+                }
+            });
         }
         if (this.modelBtn) {
             this.modelBtn.addEventListener('click', (event) => {
@@ -819,6 +914,13 @@ export class AiChatPanel {
                     // Технические имена — в подсказке при наведении.
                     answerEl.title = unique.map(item => item.name).join(', ');
                 } else if (!reasoningText) answerEl.textContent = '(пустой ответ)';
+                if (!this._replaying) {
+                    this._transcript.push({
+                        role: 'assistant',
+                        text: value || command || '(пустой ответ)',
+                        reasoning: reasoningText
+                    });
+                }
                 panel.scrollBottom({ onlyIfNear: true });
                 return div;
             }
@@ -841,6 +943,7 @@ export class AiChatPanel {
 
     showWelcome({ providerLabel, model, note }) {
         if (!this.history) return;
+        this._transcript = [];
         const title = model || '';
         const subtitle = providerLabel ? `Провайдер: <b>${providerLabel}</b>` : '';
         this.history.innerHTML = `
@@ -863,7 +966,82 @@ export class AiChatPanel {
 
     clearHistory() {
         if (this.history) this.history.innerHTML = '';
+        this._transcript = [];
         this._setStick(true);
+    }
+
+    /** Включить/выключить историю и её кнопку. */
+    setHistoryEnabled(enabled) {
+        this._historyEnabled = !!enabled;
+        if (this.historySidebar) this.historySidebar.hidden = !this._historyEnabled;
+        if (this.historyToggleBtn) this.historyToggleBtn.hidden = !this._historyEnabled;
+    }
+
+    /** Список диалогов в левой панели. */
+    renderHistoryList(items = [], currentId = null) {
+        if (!this.historyList) return;
+        if (!items.length) {
+            this.historyList.innerHTML = '<div class="ai-history-empty">Пока нет диалогов</div>';
+            return;
+        }
+
+        const groups = new Map();
+        for (const item of items) {
+            const label = historyDateLabel(item.updatedAt);
+            if (!groups.has(label)) groups.set(label, []);
+            groups.get(label).push(item);
+        }
+
+        const html = [...groups.entries()].map(([label, list]) => `
+            <div class="ai-history-group">
+                <div class="ai-history-group__label">${escapeHtml(label)}</div>
+                ${list.map((item) => {
+                    const active = item.id === currentId ? ' is-active' : '';
+                    const count = Number(item.messageCount) || 0;
+                    const time = historyTime(item.updatedAt);
+                    return `
+                        <div class="ai-history-item${active}">
+                            <button type="button" class="ai-history-open" data-history-id="${escapeAttr(item.id)}">
+                                <span class="ai-history-item__title">${escapeHtml(item.title || 'Новый диалог')}</span>
+                                <span class="ai-history-item__meta">${count} ${plural(count, 'сообщение', 'сообщения', 'сообщений')}${time ? ` · ${time}` : ''}</span>
+                            </button>
+                            <button type="button" class="ai-history-delete" data-history-delete="${escapeAttr(item.id)}"
+                                    data-tooltip-title="Удалить диалог">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `).join('');
+        this.historyList.innerHTML = html;
+    }
+
+    getTranscript() {
+        return this._transcript.map((item) => ({ ...item }));
+    }
+
+    /** Восстановить видимую переписку без обращения к API. */
+    renderTranscript(entries = []) {
+        this._replaying = true;
+        this.clearHistory();
+        for (const entry of entries) {
+            if (!entry) continue;
+            if (entry.role === 'assistant') {
+                this.addMessage('assistant', entry.text || '', { reasoning: entry.reasoning || '' });
+            } else if (entry.role === 'error') {
+                this.addMessage('error', entry.text || '');
+            } else {
+                this.addMessage('user', entry.text || '');
+            }
+        }
+        this._replaying = false;
+        this._transcript = entries.map((entry) => ({
+            role: entry.role || 'user',
+            text: entry.text || '',
+            reasoning: entry.reasoning || ''
+        }));
+        this.scrollBottom();
     }
 
     /** Показывать ли строку расхода (галка в настройках). */
@@ -996,7 +1174,7 @@ export class AiChatPanel {
         }[role] || 'ai-message-assistant';
 
         div.className = `ai-message ${roleClass}`;
-        if (role === 'assistant') div.innerHTML = formatAssistantText(text);
+        if (role === 'assistant') this._appendAssistantMessage(div, text, options.reasoning);
         else div.textContent = text;
 
         const images = Array.isArray(options.images) ? options.images : [];
@@ -1035,9 +1213,47 @@ export class AiChatPanel {
         }
 
         this.history.appendChild(div);
+        if (!this._replaying) {
+            this._transcript.push({
+                role,
+                text: String(text || ''),
+                reasoning: options.reasoning || ''
+            });
+        }
         // Своё сообщение пользователя всегда уводит вниз; ответы и ошибки
         // не дёргают, если он явно ушёл читать выше.
         this.scrollBottom({ onlyIfNear: role !== 'user' });
         return div;
+    }
+
+    /** Ответ ассистента с необязательным блоком рассуждений. */
+    _appendAssistantMessage(div, text, reasoning = '') {
+        const value = String(reasoning || '');
+        if (!value) {
+            div.innerHTML = formatAssistantText(text);
+            return;
+        }
+
+        const reasoningEl = document.createElement('div');
+        reasoningEl.className = 'property-hint';
+        reasoningEl.hidden = true;
+        reasoningEl.textContent = value;
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'property-hint';
+        toggle.style.cssText = 'border:0;background:none;padding:0;cursor:pointer;text-decoration:underline;';
+        toggle.textContent = 'Показать рассуждения';
+        toggle.addEventListener('click', () => {
+            const hidden = reasoningEl.hidden;
+            reasoningEl.hidden = !hidden;
+            toggle.textContent = hidden ? 'Скрыть рассуждения' : 'Показать рассуждения';
+        });
+
+        const answer = document.createElement('div');
+        answer.className = 'ai-message-text';
+        answer.innerHTML = formatAssistantText(text);
+
+        div.append(reasoningEl, toggle, answer);
     }
 }

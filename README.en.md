@@ -33,7 +33,8 @@ the provider settings.
 - attachments: images and text files;
 - roles with a system prompt and a tool set;
 - tool calls with confirmation for mutating actions;
-- providers: public catalog plus host-provided ones.
+- providers: public catalog plus host-provided ones;
+- local conversation history in IndexedDB.
 
 ## Quick start
 
@@ -56,6 +57,24 @@ network by the machine IP. Any other static server will do as well.
 
 Keys and settings live in the “AI assistant” modal (model menu). Keys are stored
 in browser `localStorage`.
+
+## Conversation history
+
+The standalone app has a history sidebar on the left. Chats are stored in
+IndexedDB and can be reopened, deleted or cleared. The title comes from the first
+message.
+
+```js
+createChat({
+    history: { namespace: 'public' } // or false to disable
+});
+```
+
+- history is local only, with no cross-device sync;
+- attachments are not stored in history;
+- role, provider and model are not stored per conversation — the current settings
+  apply when a chat is opened;
+- `namespace` separates histories (for example, per project in a host).
 
 ## Embedding
 
@@ -135,8 +154,10 @@ src/
   providers/             AiClient, settings, keys, catalog
   core/Session.js        history, tool loop, usage, abort
   core/roles.js          default roles
+  history/               IndexedDB conversation store
   lib/tooltip/           tooltips and positioning (README and MIT inside)
   ui/chat.css            chat theme
+  ui/history.css         history sidebar
   ui/chat-code.css       code block styles
 vendor/font-awesome/     icons
 ```
