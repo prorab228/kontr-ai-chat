@@ -148,7 +148,8 @@ vendor/font-awesome/     icons
 - Direct browser requests may hit CORS, depending on the provider.
 - The Electron/desktop proxy and secure key storage are the host’s job; the chat
   can use `globalThis.electronAPI.ai` when it exists.
-- `src/ui/chat.css` is a full standalone theme; it can be trimmed.
+- `src/ui/chat.css` is chat-only: messages, composer, settings modal and base
+  controls; the editor theme is not included.
 
 ## KontrCAD
 

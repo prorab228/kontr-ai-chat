@@ -1,4 +1,6 @@
-/* Сброс и базовые стили */
+/* Kontr AI Chat — standalone theme.
+   Only chat UI, settings modal and base controls. */
+
 * {
     margin: 0;
     padding: 0;
@@ -6,39 +8,39 @@
 }
 
 :root {
-    /* Основные цвета — тёмная тема по умолчанию */
+
     --primary-color: #00c853;
     --primary-dark: #009624;
     --primary-light: #02c852;
     --secondary-color: #2979ff;
     --a-color: #02c852;
 
-    /* Фоны */
+
     --bg-primary: #1e1e1e;
     --bg-secondary: rgba(45, 45, 45, 0.9);
     --bg-surface: #2d2d2d;
 
-    /* Текст */
+
     --text-primary: #fff;
     --text-secondary: #aaa;
     --text-tertiary: #666;
 
-    /* Границы */
+
     --border-primary: rgba(255, 255, 255, 0.1);
     --border-secondary: rgba(255, 255, 255, 0.15);
 
-    /* Состояния */
+
     --hover-overlay: rgb(54, 54, 54);
     --active-overlay: rgba(255, 255, 255, 0.15);
     --selected-overlay: rgba(0, 200, 83, 0.15);
 
-    /* Размеры */
+
     --status-height: 30px;
     --panel-width: 330px;
     --border-radius: 10px;
     --border-radius-max: 20px;
 
-    /* Тени */
+
     --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.4);
     --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.4);
     --shadow-primary: 0 4px 12px rgba(0, 200, 83, 0.3);
@@ -56,24 +58,12 @@ body {
     user-select: none
 }
 
-html, body, #viewport, canvas {
+html,
+body {
     -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none; /* Запрещает меню "Сохранить картинку" при долгом тапе на канвас */
-    -webkit-user-select: none;   /* Запрещает выделение текста */
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
     user-select: none;
-}
-
-.sketch-only {
-    display: none;
-}
-
-/* ========== Светлая тема ========== */
-
-/* Тема и настройки окружения */
-.theme-controls {
-    display: flex;
-    align-items: center;
-    margin-left: 10px;
 }
 
 .theme-controls .dropdown-menu {
@@ -96,7 +86,6 @@ html, body, #viewport, canvas {
     letter-spacing: 0.5px;
 }
 
-/* Добавить в style.css */
 .dropdown-divider {
     height: 1px;
     background: var(--border-primary);
@@ -104,175 +93,15 @@ html, body, #viewport, canvas {
     width: 100%;
 }
 
-.theme-options {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.theme-btn {
-    background: var(--hover-overlay);
-    border: 0;
-    color: var(--text-primary);
-    padding: 8px 12px;
-    border-radius: 4px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    transition: all 0.2s;
-    width: 100%;
-}
-
-.theme-btn:hover {
-    background: var(--active-overlay);
-}
-
-.theme-btn.active {
-    background: var(--primary-color);
-    border-color: var(--primary-color);
-    color: white;
-}
-
-.environment-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.color-picker-group {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.color-picker-group label {
-    font-size: 13px;
-    color: var(--text-secondary);
-}
-
-.color-picker-group input[type="color"] {
-    width: 40px;
-    height: 30px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    background: transparent;
-}
-
-/* Стили для светлой темы */
-body.light-theme {
-    --bg-primary: #f5f5f7;
-    --bg-secondary: rgba(255, 255, 255, 0.9);
-    --bg-surface: #f0f0f0;
-
-    --text-primary: #333333;
-    --text-secondary: #666666;
-    --text-tertiary: #999999;
-
-    --border-primary: rgba(0, 0, 0, 0.1);
-    --border-secondary: rgba(0, 0, 0, 0.15);
-
-    --hover-overlay: rgba(0, 0, 0, 0.05);
-    --active-overlay: rgba(0, 0, 0, 0.1);
-    --selected-overlay: rgba(0, 200, 83, 0.1);
-
-    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.15);
-    --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
-    --shadow-primary: 0 4px 12px rgba(0, 200, 83, 0.2);
-}
-
 a {
     color: var(--a-color);
     text-decoration: none;
 }
+
 a:hover {
     color: var(--text-secondary);
 }
 
-/* ========== Навигация ========== */
-.navbar {
-   /* background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);*/
-   /*background:var(--bg-secondary) ;*/
-    color: var(--text-primary);
-    padding: 5px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-   /* height: var(--toolbar-height);*/
-    /*min-height: var(--toolbar-height);*/
-    box-shadow: var(--shadow-md);
-    position: relative;
-    z-index: 1000;
-    flex-shrink: 0;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    font-size: 22px;
-    font-weight: bold;
-    color: var(--primary-light);
-    white-space: nowrap;
-    padding-right: 20px;
-    flex-shrink: 0;
-}
-
-/* ====== Универсальное сворачивание тулбаров ====== */
-
-/* Свёрнутый элемент */
-[data-collapsed="true"] {
-    display: none !important;
-}
-
-/* Внешний контейнер: одна строка, может скроллиться по горизонтали */
-.toolbar-container {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    padding: 0 10px;
-    overflow-x: auto;      /* ← скролл-фоллбэк */
-    overflow-y: hidden;    /* dropdown-меню вынесены в position: fixed, обрезка не мешает */
-
-    /* тонкий скроллбар */
-    scrollbar-width: thin;
-    scrollbar-color: var(--primary-color) transparent;
-}
-
-.toolbar-container::-webkit-scrollbar,
-#workToolsSection::-webkit-scrollbar,
-#sketchToolsSection::-webkit-scrollbar {
-    height: 4px;
-}
-.toolbar-container::-webkit-scrollbar-track,
-#workToolsSection::-webkit-scrollbar-track,
-#sketchToolsSection::-webkit-scrollbar-track {
-    background: transparent;
-}
-.toolbar-container::-webkit-scrollbar-thumb,
-#workToolsSection::-webkit-scrollbar-thumb,
-#sketchToolsSection::-webkit-scrollbar-thumb {
-    background-color: var(--primary-color);
-    border-radius: 2px;
-}
-
-/* Секции внутри контейнера: сжимаемые + свой скролл-фоллбэк */
-#workToolsSection,
-#sketchToolsSection {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    flex: 1 1 auto;
-    min-width: 0;
-    scrollbar-width: thin;
-    scrollbar-color: var(--primary-color) transparent;
-}
-
-/* Прокси-пункт в меню */
 .dropdown-menu .collapsed-proxy {
     display: flex;
     align-items: center;
@@ -285,10 +114,12 @@ a:hover {
     white-space: nowrap;
     transition: background 0.15s;
 }
+
 .dropdown-menu .collapsed-proxy:hover {
     background: var(--primary-color);
     color: #fff;
 }
+
 .dropdown-menu .collapsed-proxy .cad-icon,
 .dropdown-menu .collapsed-proxy > i {
     width: 18px;
@@ -298,11 +129,9 @@ a:hover {
     align-items: center;
     justify-content: center;
     font-size: 14px;
-    /* background: none; — УБРАНО. */
+
 }
 
-/* Для CSS-спрайтов (icon-*) явно фиксируем параметры фона,
-   чтобы иконка корректно масштабировалась вне .tool-btn */
 .dropdown-menu .collapsed-proxy .cad-icon {
     background-repeat: no-repeat;
     background-position: center;
@@ -315,55 +144,8 @@ a:hover {
     box-shadow: var(--shadow-primary);
 }
 
-/* История действий */
-
-.history-item {
-    display: flex;
-    align-items: center;
-    padding: 8px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    position: relative;
-}
-
-.history-item.active {
-    border-left: 3px solid var(--primary-color);
-}
-
-.history-item-icon {
-    width: 30px;
-    text-align: center;
-    font-size: 16px;
-}
-
-.history-item-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.history-item-title {
-    font-size: 14px;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.history-item-time {
-    font-size: 11px;
-    color: var(--text-secondary);
-}
-
-.history-item-actions {
-    transition: opacity 0.2s;
-    padding: 0 5px;
-}
-
-.history-item:hover .history-item-actions {
-    opacity: 1;
-}
-
-.history-item-delete, .modal-mini-button, .modal-mini-button-delete {
+.modal-mini-button,
+.modal-mini-button-delete {
     background: none;
     border: none;
     color: var(--text-secondary);
@@ -373,165 +155,14 @@ a:hover {
     font-size: larger;
 }
 
-.history-item-delete:hover, .modal-mini-button-delete:hover, .modal-mini-button-delete:hover i {
+.modal-mini-button-delete:hover,
+.modal-mini-button-delete:hover i {
     color: #f44336;
 }
 
-
-
- .modal-mini-button:hover,  .modal-mini-button:hover i {
+.modal-mini-button:hover,
+.modal-mini-button:hover i {
     color: #46f336 ;
-}
-/* Индикатор, что история не в конце */
-.panel-tab[data-tab="history"].has-future {
-    color: #ff9800;
-}
-
-
-/* ───────── Мои проекты: карточки ───────── */
-.projects-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 12px;
-}
-
-.project-card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow: hidden;
-    background: var(--bg-surface);
-   /* border: 1px solid var(--border-primary);*/
-    border-radius: var(--border-radius-max);
-    cursor: pointer;
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.project-card:hover {
-  /*  border-color: var(--primary-color);*/
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-}
-
-.project-card__preview {
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-}
-
-.project-card__thumb {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.project-card__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-    padding: 10px 12px 8px;
-}
-
-.project-card__name {
-    display: flex;
-    overflow: hidden;
-    font-size: 14px;
-    font-weight: 600;
-    gap: 5px;
-}
-
-.project-card__auto {
-    color: #ff9800;
-    font-size: 10px;
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-.project-card__meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    min-width: 0;
-    color: var(--text-secondary);
-    font-size: 10px;
-    white-space: nowrap;
-}
-
-.project-card__author {
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.project-card__date {
-    flex: 0 0 auto;
-}
-
-.project-card__desc {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    min-height: 2.7em;
-    color: var(--text-secondary);
-    font-size: 12px;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-}
-
-.project-card__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 6px 8px 6px 12px;
-    border-top: 1px solid var(--border-primary);
-}
-
-.project-card__status {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-    color: var(--text-secondary);
-    font-size: 10px;
-}
-
-.project-card__status-icons {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    flex-shrink: 0;
-}
-
-.project-card__status-label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.project-status-icon {
-    font-size: 11px;
-}
-
-.project-status-icon--local {
-    color: var(--text-secondary);
-}
-
-.project-status-icon--cloud {
-    color: var(--text-primary);
-}
-
-.project-status-icon--autosave {
-    color: #ff9800;
-}
-
-.project-card__actions {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    flex-shrink: 0;
 }
 
 .project-card__actions .modal-mini-button,
@@ -540,67 +171,6 @@ a:hover {
     line-height: 1;
 }
 
-.projects-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    grid-column: 1 / -1;
-    min-height: 240px;
-    padding: 24px 12px;
-    color: var(--text-secondary);
-    font-size: 13px;
-    text-align: center;
-}
-
-#storageInfo
-{
-    align-content: center;
-}
-
-/*project-info*/
-.project-info {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  /*border-left: 1px solid var(--border-primary);*/
-  flex-shrink: 0;
-  }
-
-#projectName {
-  font-weight: 600;
-  color: var(--primary-light);
-  font-size: 14px;
-  max-width: 200px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: auto;
- }
-
- .status {
-  background: var(--primary-color);
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 13px;
-  box-shadow: 0 2px 8px rgba(0, 200, 83, 0.3);
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  text-wrap: nowrap;
-  pointer-events: auto;
-  opacity:0.9;
-  z-index: 99999999;
-}
-
-
-
-/* ========== ИИ-ассистент: иконка вкладки и композер ========== */
-.panel-tab-ai {
-    font-weight: 1000;
-    line-height: 1;
-}
-
-/* Композер в стиле harness: ввод растёт вверх, действия мелкие снизу */
 .ai-composer {
     position: relative;
     flex: 0 0 auto;
@@ -636,7 +206,6 @@ a:hover {
     margin-top: 4px;
 }
 
-/* Строка расхода токенов: одна строка снизу под чатом, детали — в общем тултипе */
 .ai-usage-bar {
     flex: 0 0 auto;
     display: flex;
@@ -741,9 +310,9 @@ a:hover {
 }
 
 .ai-send-circle:hover { filter: brightness(1.1); }
+
 .ai-send-circle.btn-stop { background: #e53935; }
 
-/* Возврат к концу чата: видна, только когда автопрокрутка выключена. */
 .ai-scroll-down {
     position: absolute;
     right: 10px;
@@ -768,7 +337,6 @@ a:hover {
 
 .ai-scroll-down[hidden] { display: none; }
 
-/* Меню моделей (раскрывается над композером) */
 .ai-model-menu {
     position: absolute;
     left: 6px;
@@ -811,6 +379,7 @@ a:hover {
 }
 
 .ai-model-menu__item:hover { background: var(--hover-overlay); }
+
 .ai-model-menu__item--active { color: var(--primary-color); }
 
 .ai-model-menu__item span {
@@ -827,7 +396,6 @@ a:hover {
     color: var(--text-secondary);
 }
 
-/* ========== Чат ========== */
 #aiContent { padding: 0 5px; }
 
 .ai-chat-history {
@@ -835,8 +403,7 @@ a:hover {
     min-height: 0;
     overflow-y: auto;
     display: block;
-    /* Высота содержимого меняется на каждом кадре стрима; якорь прокрутки
-       заставляет браузер пересчитывать позицию — при длинном чате это дорого. */
+
     overflow-anchor: none;
     padding: 10px 2px;
 }
@@ -852,6 +419,7 @@ a:hover {
     font-size: 13px;
     gap: 4px;
 }
+
 .ai-logo {
     display: flex;
     align-items: center;
@@ -878,7 +446,7 @@ a:hover {
     font-size: 13px;
     line-height: 1.45;
     white-space: pre-wrap;
-    /* В остальном интерфейсе выделение запрещено, но текст в чате нужно копировать */
+
     -webkit-user-select: text;
     user-select: text;
     cursor: text;
@@ -900,9 +468,6 @@ a:hover {
     border-bottom-left-radius: 1px;
 }
 
-/* Таблицы в ответах ассистента.
-   Пузырь сообщения уже 92% ширины и с боковым padding — для таблицы снимаем
-   оба ограничения, иначе по бокам остаются пустые поля. */
 .ai-message:has(.ai-table) {
     max-width: 100%;
 }
@@ -958,7 +523,6 @@ a:hover {
     border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-/* «Ассистент думает» — три пульсирующие точки вместо пошаговых сообщений */
 .ai-thinking {
     display: inline-flex;
     align-items: center;
@@ -976,6 +540,7 @@ a:hover {
 }
 
 .ai-thinking span:nth-child(2) { animation-delay: 0.15s; }
+
 .ai-thinking span:nth-child(3) { animation-delay: 0.3s; }
 
 @keyframes ai-thinking-pulse {
@@ -987,7 +552,6 @@ a:hover {
     .ai-thinking span { animation-duration: 2.4s; }
 }
 
-/* ========== Вложения ========== */
 .ai-attachments {
     flex: 0 0 auto;
     display: flex;
@@ -1040,8 +604,6 @@ a:hover {
 
 .ai-drop-target { outline: 2px dashed var(--primary-color); outline-offset: -4px; }
 
-/* ========== Модалка «ИИ-ассистент» ========== */
-/* modal-lg задаёт height: 90vh — для настроек это лишняя пустота */
 #aiSettingsModal .modal-content {
     height: auto;
     max-height: 88vh;
@@ -1058,8 +620,6 @@ a:hover {
     flex: 1 1 200px;
     min-width: 0;
 }
-
-#aiSettingsBaseUrl { width: 100%; }
 
 .ai-models {
     display: flex;
@@ -1125,101 +685,19 @@ a:hover {
 
 #aiSettingsKeyStatus.ai-key-ok { color: var(--primary-color); }
 
-
-.tool-section {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-}
-
-.tool-group {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0 5px;
-}
-
-.divider {
-    width: 1px;
-    height: 30px;
-    background: var(--border-primary);
-    flex-shrink: 0;
-}
-
-/* Базовые кнопки */
-.tool-btn,
-.view-btn-compact,
-.filter-btn {
-    background: none;
-    border: 0;
-    color: var(--text-primary);
-    border-radius: var(--border-radius);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    flex-shrink: 0;
-}
-
-.tool-btn {
-    width: 42px;
-    height: 42px;
-    font-size: 16px;
-}
-
-.sketch-tool-menu
-{
-    display: flex;
-}
-
-.sketch-tool-menu .tool-btn
-{
-    width: 30px;
-      border-radius: 6px 0 0 6px;
-}
-.sketch-tool-menu .dropdown-toggle
-{
+.sketch-tool-menu .dropdown-toggle {
     width: 15px;
   border-radius: 0 6px 6px 0;
 }
 
-.view-btn-compact {
-    width: 32px;
-    height: 32px;
-    font-size: 14px;
-}
-
-.tool-btn:hover,
-.view-btn-compact:hover,
-.history-item:hover{
-    background: var(--active-overlay);
-    border-color: var(--primary-color);
-    transform: translateY(-1px);
-}
-
-.tool-btn.active,
 .dropdown-tool-btn.active,
-.view-btn-compact.active,
-.sketch-tool-btn.active,
-.btn-secondary.active,
-[data-tool].active.tool-btn {
+.btn-secondary.active {
     background: var(--primary-color);
     border-color: var(--primary-color);
     color: white;
     box-shadow: var(--shadow-primary);
 }
 
-/* Дополнительная подсветка кнопки инструмента (не вместо .active) */
-.soft-active:not(.active):not(:hover) {
-    background: rgba(0, 200, 83, 0.4);
-}
-
-.tool-btn i {
-    display: block;
-}
-
-/* Выпадающие меню и контекстные меню */
 .dropdown {
     position: relative;
     display: inline-block;
@@ -1236,33 +714,16 @@ a:hover {
 
 .dropdown-menu {
     display: none;
-    position: fixed;          /* обязательно fixed, а не absolute */
+    position: fixed;
     background: var(--bg-secondary);
-  /*  border: 1px solid var(--border-primary);*/
+
     border-radius: var(--border-radius);
     box-shadow: var(--shadow-lg);
     z-index: 99999;
     min-width: 180px;
     overflow: auto;
   max-height: 90%;
-    /* top и left не задаём – они будут установлены скриптом */
-}
-/* Контекстные меню: 3D-окно, чертёж, закрепление вкладки */
-.context-menu {
-    position: fixed;
-    z-index: 100000;
-    min-width: 200px;
-    background-color: var(--bg-primary);
-    border: 1px solid var(--border-primary);
-    border-radius: var(--border-radius-max);
-    box-shadow: var(--shadow-lg);
-    overflow: hidden auto;
-    max-height: calc(100vh - 16px);
-    visibility: hidden; /* до расчёта позиции скриптом */
-}
 
-.context-menu.is-visible {
-    visibility: visible;
 }
 
 .dropdown-menu a {
@@ -1287,192 +748,10 @@ a:hover {
     text-align: center;
 }
 
-/* Панели и контейнеры */
-.main-container {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
-    min-height: 0;
-    position: relative;
-}
-
-.viewport-container {
-    flex: 1;
-    position: relative;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    background: var(--bg-surface);
-    overflow: hidden;
-}
-
-#viewport {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-
-
-
-
-
-
-
-
-/* Панель свойств */
-.properties-panel {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: var(--panel-width);
-    height: 100%;
-    background: var(--bg-secondary);
-    border-left: 1px solid var(--border-primary);
-    z-index: 10;
-    transition: right 0.2s ease;
-    overflow: hidden;
-
-    /* ★ вертикальный flex: вкладки + контент */
-    display: flex;
-    flex-direction: column;
-}
-
-/* Скрытое состояние панели */
 .properties-panel.hidden {
     right: calc(-1 * var(--panel-width));
 }
 
-/* Пункт контекстного меню */
-.context-menu-item {
-    padding: 8px 12px;
-    font-size: 13px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: background-color 0.1s ease;
-}
-
-.context-menu-item:hover {
-    background-color: var(--hover-overlay) !important;
-}
-
-/*
- * Иконка пункта контекстного меню — один квадрат для обоих типов:
- * кастомных mask-иконок (icon-*) и Font Awesome. Раньше у них были
- * разные боксы (25 и 20 px), из-за чего строки скакали по высоте,
- * а текст начинался с разного отступа.
- */
-.context-menu-item .context-menu-icon {
-    flex: 0 0 18px;
-    width: 18px;
-    height: 18px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    line-height: 1;
-}
-
-/* Разделитель групп пунктов в контекстном меню */
-.context-menu-separator {
-    height: 1px;
-    margin: 4px 8px;
-    background-color: var(--border-primary);
-    pointer-events: none;
-}
-
-.context-menu-item.disabled {
-    opacity: 0.7;
-    cursor: default;
-}
-
-.context-menu-item.disabled:hover {
-    background-color: transparent !important;
-}
-
-/* Контейнер для правых элементов (подсказка и кнопка) */
-.right-panel-elements {
-    position: absolute;
-    top: 0;
-    right: 0;
-    height: 100%;          /* занимает всю высоту родителя */
-    width: auto;
-    pointer-events: none;  /* чтобы клики проходили сквозь пустые области */
-  /*  z-index: 20;*/
-    transition: right 0.2s ease;
-}
-
-/* Дочерние элементы должны быть кликабельны */
-.right-panel-elements .controls-hint,
-.right-panel-elements .panel-toggle-btn {
-    pointer-events: auto;
-}
-
-/* Кнопка переключения панели – по центру */
-.panel-toggle-btn {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    right: 0;               /* будет сдвигаться вместе с контейнером */
-    width: 32px;
-    height: 70px;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-primary);
-    border-radius: 10px 0 0 10px;
-    color: var(--text-primary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    padding: 0;
-    margin: 0;
-}
-
-.panel-toggle-btn:hover {
-    background: var(--primary-color);
-}
-
-/* Подсказка – внизу, на 20px от нижнего края */
-/* Нижний правый угол: линейка масштаба + подсказка мыши в одной колонке.
-   Свёрнутая подсказка убирает свою высоту — линейка сама опускается вниз. */
-.viewport-hints {
-    position: absolute;
-    right: 20px;
-    bottom: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-    pointer-events: none;
-}
-
-.viewport-hints > * {
-    pointer-events: auto;
-}
-
-/* Общий стиль информационных плашек вьюпорта: координаты и подсказка мыши. */
-.viewport-badge {
-    background: rgba(0, 0, 0, 0.7);
-    color: #fff;
-    padding: 10px 15px;
-    border-radius: var(--border-radius-max);
-    font-size: 12px;
-    line-height: 1.2;
-    cursor: pointer;
-}
-
-.controls-hint {
-    position: relative;
-    width: 300px;
-    max-height: 66px;          /* естественная высота 3 строк ≈ 63 px */
-    overflow: hidden;
-    transition: max-height 0.22s ease, opacity 0.2s ease, padding 0.22s ease;
-}
-
-/* Подсказка свёрнута — линейка падает на её место */
 .controls-hint.is-collapsed {
     max-height: 0;
     padding-top: 0;
@@ -1481,178 +760,8 @@ a:hover {
     pointer-events: none;
 }
 
-.coordinates {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    z-index: 100;
-    font-variant-numeric: tabular-nums;
-    transform: translateY(0);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-/* Плавное скрытие: сначала фейд, затем visibility через задержку.
-   При обратном показе visibility срабатывает сразу, без задержки. */
-.coordinates.is-hidden {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(6px);
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
-}
-
-/* Сдвиг всего контейнера при открытой панели */
 .properties-panel:not(.hidden) + .right-panel-elements {
     right: var(--panel-width);
-}
-
-/* ---------- Мини-линейка масштаба сетки ---------- */
-.grid-scale-bar {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 3px;
-    font-family: Arial, sans-serif;
-    font-size: 11px;
-    opacity: 0.5;
-    pointer-events: none;
-    transition: opacity 0.15s ease;
-}
-
-.grid-scale-bar.is-hidden {
-    opacity: 0;
-    visibility: hidden;
-}
-
-.grid-scale-bar__body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-}
-
-
-.grid-scale-bar__ruler {
-    position: relative;
-    width: 80px;                /* переопределяется из JS под масштаб */
-    border-bottom: 1px solid currentColor;
-    box-sizing: border-box;
-}
-
-.grid-scale-bar__ruler::before,
-.grid-scale-bar__ruler::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    width: 1px;
-    height: 8px;
-    background: currentColor;
-}
-
-.grid-scale-bar__ruler::before { left: 0; }
-.grid-scale-bar__ruler::after  { right: 0; }
-
-.grid-scale-bar__cell {
-    font-size: 10px;
-    opacity: 0.75;
-    white-space: nowrap;
-}
-
-
-
-
-
-
-.panel-tabs {
-    display: flex;
-   /* background: var(--bg-tertiary);*/
-    border-bottom: 1px solid var(--border-primary);
-    flex-shrink: 0;
-}
-
-.panel-tab {
-    flex: 1;
-    background: none;
-    border: none;
-    color: var(--text-secondary);
-    padding: 16px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 14px;
-    transition: all 0.2s;
-    border-bottom: 3px solid transparent;
-}
-
-.panel-tab:hover {
-    color: var(--text-primary);
-    background: var(--hover-overlay);
-}
-
-.panel-tab.active {
-    color: var(--primary-light);
-    border-bottom-color: var(--primary-color);
-}
-
-.panel-content {
-    display: none;
-    flex: 1;
-    padding: 0 10px;
-    overflow-y: auto;
-    min-height: 0;
-}
-#libraryContent
-{
-    padding-top: 10px;
-}
-
-/* ───────── История: тулбар зафиксирован, список прокручивается ───────── */
-
-
-.history-toolbar {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border-top: 1px solid var(--border-primary);
-    min-height: 40px;          /* стабильная высота даже когда фильтр скрыт */
-}
-
-.history-list, .scene-list {
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: none;          /* ★ снимаем 68vh из общего правила */
-    margin-bottom: 0;
-    overflow-y: auto;
-}
-
-/* ───────── Сцена: то же самое ───────── */
-.scene-stats {
-    flex: 0 0 auto;
-    padding: 8px 0;
-    border-top: 1px solid var(--border-primary);
-    flex-direction: row;
-      display: flex;
-      gap: 10px;
-      text-align: center;
-}
-
-.panel-content.active {
-    display: flex;
-    flex-direction: column;
-    overflow: auto;          /* прокрутка — внутри .history-list */
-}
-
-.panel-content h3 {
-    margin-bottom: 20px;
-    color: var(--primary-light);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 16px;
 }
 
 .property-group {
@@ -1670,15 +779,12 @@ a:hover {
     letter-spacing: 0.5px;
 }
 
-.property-subgroup-title
-{
+.property-subgroup-title {
     width: 100%;
     font-weight: 600;
 }
 
-/* Сворачиваемая группа свойств: заголовок работает как кнопка */
-.property-subgroup-title.collapsible
-{
+.property-subgroup-title.collapsible {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1687,33 +793,28 @@ a:hover {
     padding: 15px;
 }
 
-.property-subgroup-title.collapsible:hover
-{
+.property-subgroup-title.collapsible:hover {
     opacity: 0.85;
     color: var(--primary-color);
 }
 
-.property-subgroup-icon
-{
+.property-subgroup-icon {
     display: inline-flex;
     align-items: center;
 }
 
-.property-subgroup-body
-{
+.property-subgroup-body {
     width: 100%;
 }
 
-.property-subgroup-chevron
-{
+.property-subgroup-chevron {
     margin-left: auto;
     font-size: 11px;
     opacity: 0.7;
     transition: transform 0.15s ease;
 }
 
-.property-subgroup-chevron.is-collapsed
-{
+.property-subgroup-chevron.is-collapsed {
     transform: rotate(-90deg);
 }
 
@@ -1725,8 +826,8 @@ a:hover {
     gap: 5px;
     flex-wrap: wrap;
 }
-.property-label
-{
+
+.property-label {
     font-weight: bold;
 }
 
@@ -1734,84 +835,18 @@ a:hover {
     color: var(--text-secondary);
     flex: 1;
 }
-.property-subgroup
-{
+
+.property-subgroup {
     width: 100%;
 }
-.property-hint
-{
+
+.property-hint {
   font-size: 12px;
- /* color: #888;*/
+
   color: inherit;
   opacity: 0.6;
   margin: 0;
 
-}
-
-/* ===== Редактор параметров операции (OperationEditor) ===== */
-.operation-edit-title {
-    margin-bottom: 12px;
-}
-
-.operation-edit-group {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-secondary);
-    margin: 18px 0 10px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--border-primary);
-}
-
-.operation-edit-group:first-of-type {
-    margin-top: 4px;
-}
-
-.operation-edit-row {
-    align-items: flex-start;
-}
-
-.operation-edit-row > label {
-    padding-top: 8px;
-}
-
-.operation-edit-input-wrapper,
-.operation-edit-vector {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1;
-    min-width: 0;
-}
-
-.operation-edit-unit {
-    min-width: 30px;
-    color: #888;
-}
-
-.operation-edit-vector-item {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex: 1;
-    min-width: 0;
-}
-
-.operation-edit-vector-axis {
-    font-size: 12px;
-    color: var(--text-secondary);
-    min-width: 12px;
-}
-
-.operation-edit-vector-item input {
-    width: 100%;
-    min-width: 0;
-    padding: 6px 8px;
-}
-
-.operation-edit-hint {
-    flex-basis: 100%;
-    margin: 4px 0 0;
 }
 
 .modal-checkbox {
@@ -1821,26 +856,18 @@ a:hover {
     cursor: pointer;
 }
 
-.operation-edit-readonly input {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-.property-buttons
-{
+.property-buttons {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
 }
 
-/* Кнопки в панели свойств: сначала пытаемся уложить в строку,
-   переносим только если суммарно не влезают. */
-.property-buttons > button
-{
+.property-buttons > button {
     flex: 1;
 }
-.property-select
-{
+
+.property-select {
     background: none;
     border: 1px solid var(--border-primary);
     color: var(--text-primary);
@@ -1855,7 +882,6 @@ select option {
     color: var(--text-primary);
 }
 
-/* Базовые инпуты */
 .property-row input,
 .modal-input,
 .modal-select {
@@ -1880,12 +906,6 @@ select option {
     cursor: pointer;
     width: 120px;
 }
-/*
-.property-row input[type="range"] {
-    width: 120px;
-}
-*/
-
 
 .btn-primary:disabled {
     opacity: 0.5;
@@ -1896,122 +916,6 @@ select option {
     background: linear-gradient(135deg, #4CAF50, #45a049);
 }
 
-
-/* Списки */
-.scene-item {
-    padding: 4px 6px;
-    background: none;/* var(--hover-overlay);*/
-    /*border: 1px solid var(--border-primary);*/
-    margin-bottom: 6px;
-    border-radius: var(--border-radius);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.2s;
-}
-
-.scene-item-expander {
-    width: 14px;
-    display: inline-block;
-    text-align: center;
-    flex-shrink: 0;
-    cursor: pointer;
-    color: var(--text-secondary, #888);
-    transition: transform 0.15s;
-}
-.scene-item-children {
-    padding-left: 16px;
-    border-left: 1px dashed var(--border-primary, #444);
-    margin-left: 8px;
-}
-
-.scene-item[draggable="true"] { cursor: grab; }
-.scene-item.dragging          { opacity: 0.4; }
-
-.scene-item.drop-inside {
-    background: rgba(33, 150, 243, 0.18);
-    border: 1px dashed #2196F3;
-}
-.scene-item.drop-before { border-top:    2px solid #2196F3; }
-.scene-item.drop-after  { border-bottom: 2px solid #2196F3; }
-
-#sceneList.drop-to-root {
-    background: rgba(33, 150, 243, 0.06);
-    min-height: 40px;
-}
-
-.scene-item:hover {
-    background: var(--active-overlay);
-    border-color: var(--border-secondary);
-}
-
-.scene-item.selected {
-    background: var(--selected-overlay);
-    border-color: var(--primary-color);
-}
-
-.scene-item i {
-    color: var(--primary-color);
-    font-size: 16px;
-}
-
-.scene-item-info {
-    flex: 1;
-}
-
-.scene-item-name {
-    cursor: text;
-    color: var(--text-primary);
-    font-size: 14px;
-    font-weight: 500;
-    border-radius: var(--border-radius);
-  padding: 5px;
-  width: fit-content;
-  transition: transform 0.3s, background 0.5s;
-}
-
-.scene-item-name:hover {
-    background: var(--bg-primary);
-}
-
-/* ───────── Папки-категории: модификатор поверх .scene-item ───────── */
-.scene-item.scene-folder {
-    color: var(--text-secondary);
-}
-.scene-item.scene-folder .scene-item-name {
-    cursor: pointer;
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-.scene-item.scene-folder .scene-item-name:hover {
-    background: transparent;   /* у обычных item-ов hover-фон на имени — тут не нужен */
-}
-/* Переключатель «клик по детали / по сборке» у папки «Сборки» */
-.scene-item.scene-folder .scene-folder-mode {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-    font-size: 10px;
-    font-weight: 400;
-    text-transform: none;
-    letter-spacing: 0;
-    color: var(--text-secondary);
-    opacity: 0.8;
-    cursor: pointer;
-    flex: 0 0 auto;
-}
-.scene-item.scene-folder .scene-folder-mode input {
-  /*  width: 12px;
-    height: 12px;*/
-    margin: 0;
-    cursor: pointer;
-    accent-color: var(--accent-color, #16c8b4);
-}
 .scene-item.scene-folder .scene-item-name .property-hint {
     text-transform: none;
     letter-spacing: 0;
@@ -2019,7 +923,6 @@ select option {
     font-weight: 400;
 }
 
-/* Модальные окна */
 .modal-overlay {
     display: none;
     position: fixed;
@@ -2046,13 +949,13 @@ select option {
     max-height: 90vh;
     overflow: hidden;
     box-shadow: var(--shadow-lg);
-  /*  border: 1px solid var(--border-primary);*/
+
     display: flex;
     flex-direction: column;
 }
 
 .modal-header {
-   /* background: var(--bg-tertiary);*/
+
     padding: 10px 20px;
     display: flex;
     justify-content: space-between;
@@ -2089,8 +992,7 @@ select option {
 }
 
 .modal-body {
-   /* background: var(--bg-primary);
-    color: var(--text-primary);*/
+
     padding: 20px;
     height: 100%;
     overflow-y: auto;
@@ -2107,8 +1009,6 @@ select option {
     font-size: 14px;
 }
 
-/* Сворачиваемый раздел модалки. Заголовок и шеврон — существующие
-   property-subgroup-title.collapsible / property-subgroup-chevron. */
 .modal-section > summary {
     list-style: none;
 }
@@ -2123,13 +1023,12 @@ select option {
 
 .modal-footer {
     padding: 10px;
-    /*background: var(--bg-tertiary);*/
+
     display: flex;
     justify-content: flex-end;
     gap: 12px;
 }
 
-/* Кнопки */
 .btn-primary,
 .btn-secondary,
 .btn-small {
@@ -2170,45 +1069,6 @@ select option {
     font-size: 13px;
 }
 
-/* Статус бар */
-.status-bar {
-    background: var(--bg-secondary);
-    color: var(--text-secondary);
-    padding: 0 20px;
-    height: var(--status-height);
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    border-top: 1px solid var(--border-primary);
-    flex-shrink: 0;
-}
-
-.status-left,
-.status-right {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-#selectedInfo
-{
-    display: flex;
-    gap: 10px;
-}
-#metrics
-{
-    opacity: 0.7;
-  gap: 15px;
-  display: flex;
-}
-
-.separator {
-    color: var(--border-primary);
-}
-
-
-
-/* Прокрутка */
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -2228,480 +1088,43 @@ select option {
     background: var(--primary-dark);
 }
 
-/* Формы */
 .form-group {
     margin-bottom: 20px;
 }
 
-/* Специфичные стили для браузеров */
 @supports (-webkit-touch-callout: none) {
-    .tool-btn {
-        padding: 10px;
-    }
-
     .modal-content {
-        max-height: 80vh;
-    }
+            max-height: 80vh;
+        }
 }
 
-@supports (-moz-appearance: none) {
-    .toolbar-container {
-        scrollbar-width: auto;
-    }
-}
-
-/* Стили для библиотеки */
-.property-row-library{
+.property-row-library {
     display: flex;
     gap: 5px;
 
 }
-.search-box {
-    position: relative;
-    margin-bottom: 10px;
-}
 
-.search-box input {
-    width: 100%;
-    padding: 10px 15px 10px 35px;
-    border: 1px solid var(--active-overlay);
-    border-radius: var(--border-radius);
-    background: none;
-    color: var(--text-primary);
-    font-size: 14px;
-}
-
-.search-box i {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #666;
-}
-
-.filter-tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 15px;
-    overflow-y: auto;
-}
-
-.filter-btn {
-    flex: 1;
-    padding: 8px 8px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-    margin-bottom: 10px;
-    font-weight: 600;
-}
-
-.filter-btn:hover {
-    background: var(--hover-overlay);
-}
-
-.filter-btn.active {
-    background: var(--primary-light);
-    border-color: var(--primary-light);
-    color: white;
-}
-
-.library-grid {
-    display: grid;
-    /* JS задаёт 2–5 колонок; запасной вариант — 2 колонки. */
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-   /* max-height: 66%;*/
-    overflow-y: auto;
-    overflow-x: clip;
-   /* max-height: 69vh;*/
-}
-
-.library-item {
-    padding: 5px;
-    background: none; /*var(--hover-overlay);*/
-    border-radius: 8px;
-    cursor: move;
-    transition: all 0.2s;
-    position: relative;
-    font-size: 80%;
-}
-
-.library-item:hover {
-    background: var(--bg-primary);
-    transform: translateY(-2px);
-   /* box-shadow: 0 4px 12px rgba(0, 200, 83, 0.2);*/
-}
-
-.library-item.dragging {
-    opacity: 0.5;
-    background: rgba(0, 200, 83, 0.1);
-    border: 1px dashed #00c853;
-}
-
-.library-item-icon {
-   /* width: 40px;
-    height: 40px;
-    background: linear-gradient(135deg, #1a1a1a, #2a2a2a);*/
-   /* border-radius: 6px;*/
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 12px;
-  /*  border: 1px solid #333;*/
-}
-
-.library-item-icon i {
-    font-size: 90px;
-    color: #00c853;
-}
-
-.library-item-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.library-item-name {
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 4px;
-  /*  white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;*/
-    text-wrap: wrap;
-      word-break: break-word;
-  width: 100%;
-}
-
-.library-item-category {
-    display:none;
-    font-size: 11px;
-    color: #888;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.library-item-badge {
-    position: absolute;
-    top: 0px;
-    right: 0px;
-    width: 20px;
-    height: 20px;
-    background: #00c853;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    color: white;
-}
-
-/* Прокрутка для библиотеки */
-.library-grid::-webkit-scrollbar {
-    width: 6px;
-}
-
-.library-grid::-webkit-scrollbar-track {
-    background: #1a1a1a;
-    border-radius: 3px;
-}
-
-.library-grid::-webkit-scrollbar-thumb {
-    background: #00c853;
-    border-radius: 3px;
-}
-
-.library-grid::-webkit-scrollbar-thumb:hover {
-    background: #00e676;
-}
-
-
-.library-item-img {
-    width: 100%;
-    object-fit: contain;
-}
-.library-item-author {
-    font-size: 11px;
-    color: #888;
-    margin-top: 2px;
-    font-style: italic;
-}
-
-.numeric-input-controller {
-    position: fixed;
-    z-index: 10000;
-    background: var(--bg-surface);
-    border-radius: 4px;
-    padding: 4px;
-    display: none;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-    border: 2px solid #00ff00;
-}
-
-.numeric-input-controller input {
-    width: 80px;
-    border: none;
-    color: var(--text-primary);
-    background: var(--bg-surface);
-    font-size: 14px;
-    text-align: center;
-    outline: none;
-}
-
-/* ========== Размерный ввод (SketchDimensionManager) ========== */
-.dimension-input-overlay {
-    position: fixed;
-    background: var(--bg-surface);
-    padding: 12px 16px;
-    border-radius: var(--border-radius);
-    font-size: 12px;
-    z-index: 10000;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    /*border: 1px solid var(--primary-color);*/
-    color: var(--text-secondary);
-    display:none;
-}
-
-.dimension-input-overlay.active {
-    opacity: 1;
-    pointer-events: auto;
-    display: block;
-}
-
-.dimension-input-rows {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.dimension-input-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.dimension-input-control-wrapper {
-    flex: 0 0 auto; /* не растягивается */
-}
-
-.dimension-input-control {
-    width: 80px; /* фиксированная ширина по содержимому */
-    padding: 4px 8px;
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    border: 1px solid var(--border-primary);
-    outline: none;
-    box-sizing: border-box;
-}
-
-.dimension-input-control:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 2px rgba(0, 200, 83, 0.2);
-}
-
-.dimension-input-select {
-    width: auto;
-    min-width: 100px;
-    appearance: auto;
-}
-
-.dimension-input-hint {
-    font-size: 10px;
-    color: var(--text-tertiary);
-    margin-top: 4px;
-    text-align: right;
-    border-top: 1px solid var(--border-primary);
-    padding-top: 6px;
-}
-
-
-
-/* СЕТЕВЫЕ ШТУКИ*/
-
-.avatar-btn {
-    background: none;
-    border: none;
-    font-size: 28px;
-    cursor: pointer;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    color: #aaa;
-    transition: color 0.2s;
-}
-.avatar-btn:hover {
-    color: #fff;
-}
 .account-info .form-group {
     margin-bottom: 12px;
 }
+
 .account-info .form-group label {
     display: block;
     margin-bottom: 4px;
     font-weight: bold;
 }
 
-.avatar-btn img {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    object-fit: cover;
- /*   border: 1px solid var(--primary-color);*/
-}
-
-.profile-avatar-large {
-    text-align: center;
-    margin-bottom: 15px;
-}
-.profile-avatar-large img {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid var(--primary-color);
-}
-.profile-avatar-large i {
-    font-size: 80px;
-    color: var(--text-secondary);
-}
-.account-info p {
-    margin: 8px 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.account-info p i {
-    width: 20px;
-    color: var(--primary-color);
-}
-
-
-
-/* ============================================================
-   Сборки: список соединений в панели свойств и замок в сцен-листе
-   ============================================================ */
-
-.assembly-mates {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 100%;
-    margin: 4px 0 6px;
-}
-
-.assembly-mate {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
-    border: 1px solid rgba(76, 175, 80, 0.35);
-    border-radius: 8px;
-    background: rgba(76, 175, 80, 0.10);
-}
-
-.assembly-mate.is-inactive {
-    border-color: rgba(158, 158, 158, 0.35);
-    background: rgba(158, 158, 158, 0.10);
-    opacity: 0.75;
-}
-
-.assembly-mate-icon {
-    color: #4CAF50;
-    flex: 0 0 auto;
-    width: 16px;
-    text-align: center;
-}
-
-.assembly-mate.is-inactive .assembly-mate-icon {
-    color: #9E9E9E;
-}
-
-.assembly-mate-text {
-    flex: 1 1 120px;
-    min-width: 0;
-    font-size: 12px;
-    line-height: 1.35;
-    overflow-wrap: break-word;
-}
-
-.assembly-mate-remove {
-    flex: 0 0 auto;
-}
-
-.scene-item-lock {
-    margin-left: 6px;
-    font-size: 11px;
-    color: #4CAF50;
-    opacity: 0.9;
-}
-.assembly-mate-edit {
-    flex: 0 0 auto;
-}
-
-/* Мотор в строке связи: третья мини-кнопка Пуск/Стоп. */
-.assembly-mate-motor {
-    flex: 0 0 auto;
-    color: #4CAF50;
-}
-
-/* Название сборки + маленькая иконка «выделить». */
-.assembly-title-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    margin: 2px 0 4px;
-}
-
-.assembly-title-text {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-size: 12px;
-    font-weight: 600;
-    overflow-wrap: break-word;
-}
-
-.assembly-select {
-    flex: 0 0 auto;
-}
-
-/* ============================================================
-   Утилиты и модификаторы
-   ============================================================ */
-
-.logo img {
-    height: 40px;
-    padding-right: 5px;
-}
-
-.text-primary {
-    color: var(--primary-color);
-}
-
-.grid-size-inputs {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* Кнопка на всю ширину в модалках/панелях */
 .btn-block {
     width: 100%;
     margin-top: 8px;
 }
 
-/* Опасное действие (сброс/удаление) */
 .btn-danger {
     background: #f44336;
     color: #fff;
     border: none;
 }
 
-/* Ширины модальных окон.
-   Двойной класс — чтобы правило не перебивалось max-width из resize.css. */
 .modal-content.modal-sm {
     width: min(400px, 92vw);
 }
@@ -2720,44 +1143,6 @@ select option {
     justify-content: center;
 }
 
-/* Действия с историей прижаты вправо */
 .history-toolbar .dropdown {
     margin-left: auto;
-}
-
-/* Галерея текстур (DisplacementBumpTool) */
-.texture-gallery-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 4px;
-    border: 2px solid transparent;
-    border-radius: 4px;
-    background: transparent;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.texture-gallery-item.is-selected {
-    border-color: #4CAF50;
-    background: rgba(76, 175, 80, 0.2);
-}
-
-.texture-gallery-item img {
-    width: 48px;
-    height: 48px;
-    object-fit: cover;
-    border-radius: 4px;
-}
-
-.texture-gallery-thumb-label {
-    font-size: 10px;
-    margin-top: 2px;
-    color: #ccc;
-}
-
-.texture-gallery-empty {
-    color: #888;
-    font-size: 12px;
-    padding: 8px;
 }
