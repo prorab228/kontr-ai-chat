@@ -12,7 +12,7 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(--bg-primary, #1e1e1e);
+    background: var(--bg-surface);
     color: var(--text-primary, #fff);
     font-family: "Segoe UI", system-ui, sans-serif;
 }
@@ -20,7 +20,7 @@ body {
 .demo-header {
     flex: 0 0 auto;
     z-index: 50;
-    background: rgba(45, 45, 45, 0.96);
+    background: var(--bg-primary);
 }
 
 .demo-header__inner {
