@@ -1,5 +1,10 @@
 # Kontr AI Chat
 
+[![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f)](https://prorab228.github.io/kontr-ai-chat/)
+[![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![No build](https://img.shields.io/badge/build-none-brightgreen)](#быстрый-старт)
+[![Tests](https://github.com/prorab228/kontr-ai-chat/actions/workflows/test.yml/badge.svg)](https://github.com/prorab228/kontr-ai-chat/actions/workflows/test.yml)
+
 Небольшой самостоятельный ИИ-чат на обычных ES-модулях: панель сообщений,
 стриминг, рассуждения, автопрокрутка, блоки кода, настройки, ключи и провайдеры.
 Роли и инструменты передаёт хост — сам чат ничего не знает о предметной области.
@@ -155,7 +160,7 @@ vendor/font-awesome/     иконки
 
 ## Лицензия
 
-MIT. См. [LICENSE](LICENSE).
+MIT. См. [LICENSE](LICENSE); ссылки на проект и КонтрCAD — в [NOTICE](NOTICE).
 
 Сторонние компоненты: Font Awesome Free — см.
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
