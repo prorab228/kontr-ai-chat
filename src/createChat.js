@@ -65,6 +65,7 @@ export function createChat(options = {}) {
         deleteConversation: (id) => session.deleteConversation(id),
         clearHistory: () => session.clearHistory(),
         setHistoryNamespace: (namespace, options) => session.setHistoryNamespace(namespace, options),
+        clearHistoryNamespace: (namespace) => session.clearHistoryNamespace(namespace),
         listConversations: () => session.listConversations(),
         get providerId() { return session.providerId; }
     };

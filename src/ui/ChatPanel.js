@@ -394,6 +394,9 @@ export class AiChatPanel {
                 }
                 const open = event.target.closest('[data-history-id]');
                 if (open && this.handlers.onHistoryOpen) {
+                    if (this._historyLayout === 'drawer' && this.historySidebar) {
+                        this.historySidebar.hidden = true;
+                    }
                     this.handlers.onHistoryOpen(open.dataset.historyId);
                 }
             });
@@ -983,9 +986,12 @@ export class AiChatPanel {
     }
 
     /** Включить/выключить историю и её кнопку. */
-    setHistoryEnabled(enabled) {
+    setHistoryEnabled(enabled, layout = 'sidebar') {
         this._historyEnabled = !!enabled;
-        if (this.historySidebar) this.historySidebar.hidden = !this._historyEnabled;
+        this._historyLayout = layout;
+        const shell = this.root ? this.root.querySelector('.ai-shell') : null;
+        if (shell) shell.classList.toggle('is-history-drawer', layout === 'drawer');
+        if (this.historySidebar) this.historySidebar.hidden = !this._historyEnabled || layout === 'drawer';
         if (this.historyToggleBtn) this.historyToggleBtn.hidden = !this._historyEnabled;
     }
 

@@ -131,6 +131,8 @@ export class ChatSession {
         this.historyEnabled = host.history !== false && !!host.history;
         this.historyNamespace = (host.history && typeof host.history === 'object' && host.history.namespace)
             || 'default';
+        this.historyLayout = (host.history && typeof host.history === 'object' && host.history.layout)
+            || 'sidebar';
         this.historyStore = (host.history && typeof host.history === 'object' && host.history.store) || null;
         this.historyId = null;
         this.historyCreatedAt = null;
@@ -184,7 +186,7 @@ export class ChatSession {
         }
 
         this.panel.init();
-        this.panel.setHistoryEnabled(this.historyEnabled);
+        this.panel.setHistoryEnabled(this.historyEnabled, this.historyLayout);
         this.panel.setUsageVisible(loadAiSettings().showUsageBar !== false);
         this.panel.renderRoleMenu(Object.values(ROLES), (roleId) => this.setRole(roleId));
         this.panel.setRole(getRole(this.roleId));
@@ -230,7 +232,7 @@ export class ChatSession {
         } catch (err) {
             console.warn('[AI] История недоступна:', err);
             this.historyEnabled = false;
-            this.panel.setHistoryEnabled(false);
+            this.panel.setHistoryEnabled(false, this.historyLayout);
         }
     }
 
@@ -1366,19 +1368,52 @@ export class ChatSession {
         await this._refreshHistoryList();
     }
 
-    async setHistoryNamespace(namespace) {
+    async setHistoryNamespace(namespace, { migrateCurrent = false } = {}) {
         if (!namespace || namespace === this.historyNamespace) return;
         if (this._sending) {
             this.stop();
             await this._waitForIdle();
         }
+        const oldNamespace = this.historyNamespace;
         await this.saveHistory({ touch: false });
+
+        if (migrateCurrent && this.historyId && this.historyStore) {
+            try {
+                const oldId = this.historyId;
+                const conversation = await this.historyStore.load(oldNamespace, oldId);
+                if (conversation) {
+                    const migrated = {
+                        ...conversation,
+                        id: createHistoryId(),
+                        namespace
+                    };
+                    await this.historyStore.save(migrated);
+                    await this.historyStore.delete(oldNamespace, oldId);
+                    this.historyNamespace = namespace;
+                    this.historyId = migrated.id;
+                    this.historyCreatedAt = migrated.createdAt;
+                    this.historyUpdatedAt = migrated.updatedAt;
+                    await this._initHistory();
+                    return;
+                }
+            } catch (err) {
+                console.warn('[AI] Не удалось перенести историю в проект:', err);
+            }
+        }
+
         this.historyNamespace = namespace;
         this.historyId = null;
         this.historyCreatedAt = null;
         this.historyUpdatedAt = null;
         this._clearChat();
         await this._initHistory();
+    }
+
+    /** Очистить историю проекта без диалога подтверждения. */
+    async clearHistoryNamespace(namespace) {
+        if (!this.historyEnabled || !this.historyStore || !namespace) return;
+        await this.historyStore.clear(namespace);
+        if (namespace === this.historyNamespace) await this._refreshHistoryList();
     }
 
     async _confirm(text, title) {
