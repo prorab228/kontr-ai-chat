@@ -1,0 +1,27 @@
+{
+  "name": "kontr-ai-chat",
+  "version": "0.1.0",
+  "description": "Standalone AI chat: streaming, reasoning, code blocks, providers, keys and host-provided roles/tools.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Валерий Лунев",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prorab228/kontr-ai-chat.git"
+  },
+  "keywords": [
+    "ai",
+    "chat",
+    "llm",
+    "openai",
+    "vanilla-js",
+    "esm"
+  ],
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

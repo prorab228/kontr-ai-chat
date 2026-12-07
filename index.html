@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Chat</title>
+    <link rel="stylesheet" href="./vendor/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./src/ui/chat.css">
+    <link rel="stylesheet" href="./src/ui/standalone.css">
+</head>
+<body>
+    <div class="panel-content active" id="aiContent"></div>
+
+    <script type="module">
+        import { createChat } from './src/createChat.js';
+
+        const chat = createChat({
+            container: document.getElementById('aiContent')
+        });
+
+        // Для отладки из консоли.
+        window.aiChat = chat;
+    </script>
+</body>
+</html>

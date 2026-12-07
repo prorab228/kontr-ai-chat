@@ -1,0 +1,49 @@
+/* Единые подсказки редактора и ai-chat. */
+.custom-tooltip {
+    position: fixed;
+    display: none;
+
+    border-radius: var(--border-radius) !important;
+    padding: 10px 14px !important;
+    background: var(--bg-secondary) !important;
+    box-shadow: var(--shadow-md) !important;
+
+    max-width: 280px;
+    z-index: 9999999;
+    pointer-events: none;
+    font-size: 13px;
+    transition: opacity 0.15s ease;
+    overflow: hidden;
+}
+
+.custom-tooltip img {
+    border-radius: var(--border-radius);
+    margin-top: 6px;
+    max-width: 100%;
+    display: block;
+}
+
+/* Панельный вариант: только ширина/позиция, дизайн — базовый. */
+.custom-tooltip--panel {
+    max-width: none;
+    overflow: visible;
+}
+
+.custom-tooltip__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    white-space: nowrap;
+}
+
+.custom-tooltip__row > span:first-child { color: var(--text-secondary); }
+.custom-tooltip__row > span:last-child {
+    color: var(--text-primary);
+    text-align: right;
+}
+
+.custom-tooltip__note {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-secondary);
+}

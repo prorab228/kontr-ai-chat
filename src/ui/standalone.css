@@ -1,0 +1,24 @@
+/* Standalone-оболочка: широкий чат по центру. */
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+}
+
+#aiContent {
+    width: min(760px, 100vw);
+    max-width: 100vw;
+    height: 100vh;
+    flex: 0 0 auto;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 0 5px;
+}

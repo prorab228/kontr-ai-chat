@@ -1,0 +1,72 @@
+/* Блоки кода в сообщениях ассистента. */
+.ai-code-block {
+    margin: 8px 0;
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border-primary);
+    border-radius: 8px;
+    background: var(--bg-primary);
+}
+
+.ai-code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    background: var(--hover-overlay);
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.ai-code-lang {
+    font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+    text-transform: lowercase;
+    letter-spacing: 0.02em;
+}
+
+.ai-code-copy {
+    padding: 2px 5px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.ai-code-copy:hover {
+    background: var(--border-primary);
+    color: var(--text-primary);
+}
+
+.ai-code-block pre {
+    margin: 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+    background: transparent;
+}
+
+.ai-code-block code {
+    display: block;
+    min-width: max-content;
+    padding: 0;
+    background: none;
+    color: var(--text-primary);
+    font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre;
+    tab-size: 4;
+}
+
+/* Инлайн-код в обычном тексте. */
+.ai-message :not(pre) > code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--hover-overlay);
+    color: var(--text-primary);
+    font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+    font-size: 12px;
+}

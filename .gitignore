@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+settings.json
+*.key
+*.pem
+.DS_Store
+dist/
+coverage/
