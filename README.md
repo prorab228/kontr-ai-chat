@@ -122,7 +122,7 @@ src/
   providers/             AiClient, настройки, ключи, каталог
   core/Session.js        история, цикл инструментов, usage, abort
   core/roles.js          роли по умолчанию
-  lib/tooltip/           подсказки и позиционирование
+  lib/tooltip/           подсказки и позиционирование (README и MIT внутри)
   ui/chat.css            тема чата
   ui/chat-code.css       стили блоков кода
 vendor/font-awesome/     иконки
