@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kontr AI Chat — social preview</title>
+<style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; background: #0b0f14; }
+    #card {
+        position: relative;
+        width: 1280px;
+        height: 640px;
+        display: flex;
+        align-items: center;
+        gap: 48px;
+        padding: 64px 72px;
+        overflow: hidden;
+        color: #e8eef5;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background:
+            radial-gradient(900px 500px at 88% 8%, rgba(46, 164, 79, 0.22), transparent 62%),
+            radial-gradient(700px 460px at 8% 100%, rgba(48, 92, 140, 0.30), transparent 58%),
+            linear-gradient(135deg, #0b0f14 0%, #111923 58%, #0c131a 100%);
+    }
+    #card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(900px 500px at 50% 40%, #000 20%, transparent 80%);
+        pointer-events: none;
+    }
+    .left { position: relative; z-index: 1; width: 600px; flex: 0 0 600px; }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .logo {
+        width: 62px; height: 62px; border-radius: 16px;
+        display: grid; place-items: center;
+        font-weight: 800; font-size: 28px; letter-spacing: -0.04em;
+        color: #07130e;
+        background: linear-gradient(135deg, #52e3b0, #1f9d74);
+        box-shadow: 0 10px 30px rgba(31, 157, 116, 0.35);
+    }
+    .kicker {
+        font-size: 15px; letter-spacing: 0.16em; text-transform: uppercase;
+        color: #86b3a3; font-weight: 700;
+    }
+    .brand-name { margin-top: 4px; font-size: 20px; font-weight: 600; color: #d9e7ef; }
+    h1 {
+        margin: 26px 0 16px;
+        font-size: 56px;
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+        font-weight: 800;
+        color: #f4f9fc;
+    }
+    h1 span { color: #52e3b0; }
+    p {
+        margin: 0;
+        max-width: 560px;
+        font-size: 21px;
+        line-height: 1.45;
+        color: #aebfcc;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .badge {
+        padding: 8px 13px;
+        border: 1px solid #2a3b47;
+        border-radius: 999px;
+        background: rgba(18, 28, 36, 0.86);
+        color: #b9c9d6;
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .badge.green { border-color: rgba(82, 227, 176, 0.35); color: #83e8c4; }
+    .url {
+        margin-top: 28px;
+        font-size: 17px;
+        color: #6f8b9c;
+        font-family: Consolas, "Cascadia Code", monospace;
+    }
+    .right {
+        position: relative; z-index: 1;
+        width: 480px; height: 512px; flex: 0 0 480px;
+    }
+    .shot {
+        width: 100%; height: 100%;
+        object-fit: cover; object-position: top center;
+        border-radius: 22px;
+        border: 1px solid #2b3d4a;
+        box-shadow: 0 34px 90px rgba(0, 0, 0, 0.62), 0 0 0 8px rgba(255, 255, 255, 0.025);
+        display: block;
+    }
+    .glow {
+        position: absolute; inset: -40px -30px auto auto; width: 240px; height: 240px;
+        background: radial-gradient(circle, rgba(82, 227, 176, 0.20), transparent 68%);
+        filter: blur(6px); pointer-events: none;
+    }
+</style>
+</head>
+<body>
+<div id="card">
+    <div class="left">
+        <div class="brand">
+            <div class="logo">AI</div>
+            <div>
+                <div class="kicker">Open source · MIT</div>
+                <div class="brand-name">Kontr AI Chat</div>
+            </div>
+        </div>
+        <h1>Standalone AI chat<br><span>in vanilla JS</span></h1>
+        <p>Streaming, reasoning, code blocks, roles, tool calls and host-provided providers. No build step.</p>
+        <div class="badges">
+            <span class="badge green">MIT</span>
+            <span class="badge">Zero runtime deps</span>
+            <span class="badge">GitHub Pages demo</span>
+        </div>
+        <div class="url">github.com/prorab228/kontr-ai-chat</div>
+    </div>
+    <div class="right">
+        <div class="glow"></div>
+        <img class="shot" src="./screenshot.png" alt="Kontr AI Chat screenshot">
+    </div>
+</div>
+</body>
+</html>

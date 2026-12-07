@@ -1,5 +1,7 @@
 # Kontr AI Chat
 
+**Русский** | [English](README.en.md)
+
 [![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f)](https://prorab228.github.io/kontr-ai-chat/)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![No build](https://img.shields.io/badge/build-none-brightgreen)](#быстрый-старт)
