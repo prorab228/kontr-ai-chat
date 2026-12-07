@@ -914,8 +914,8 @@ export class AiChatPanel {
                     // Технические имена — в подсказке при наведении.
                     answerEl.title = unique.map(item => item.name).join(', ');
                 } else if (!reasoningText) answerEl.textContent = '(пустой ответ)';
-                if (!this._replaying) {
-                    this._transcript.push({
+                if (!panel._replaying) {
+                    panel._transcript.push({
                         role: 'assistant',
                         text: value || command || '(пустой ответ)',
                         reasoning: reasoningText

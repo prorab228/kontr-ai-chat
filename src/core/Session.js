@@ -1243,7 +1243,7 @@ export class ChatSession {
         if (!this.historyEnabled || !this.historyStore) return;
         const transcript = this.panel?.getTranscript ? this.panel.getTranscript() : [];
         if (!this.messages.length && !transcript.length) return;
-        if (this._savingHistory) return this._savingHistory;
+        if (this._savingHistory) await this._savingHistory;
 
         const updatedAt = touch
             ? Date.now()
