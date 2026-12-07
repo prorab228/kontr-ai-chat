@@ -77,10 +77,25 @@
     }
     .badge.green { border-color: rgba(82, 227, 176, 0.35); color: #83e8c4; }
     .url {
-        margin-top: 28px;
+        margin-top: 14px;
         font-size: 17px;
         color: #6f8b9c;
         font-family: Consolas, "Cascadia Code", monospace;
+    }
+    .used {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 18px;
+        font-size: 17px;
+        color: #9fb3c1;
+    }
+    .used strong { color: #e8eef5; font-weight: 700; }
+    .used-dot {
+        width: 8px; height: 8px; flex: 0 0 auto;
+        border-radius: 50%;
+        background: #52e3b0;
+        box-shadow: 0 0 12px rgba(82, 227, 176, 0.8);
     }
     .right {
         position: relative; z-index: 1;
@@ -118,6 +133,7 @@
             <span class="badge">Zero runtime deps</span>
             <span class="badge">GitHub Pages demo</span>
         </div>
+        <div class="used"><span class="used-dot"></span>Used in <strong>KontrCAD</strong> — Russian online 3D CAD</div>
         <div class="url">github.com/prorab228/kontr-ai-chat</div>
     </div>
     <div class="right">
