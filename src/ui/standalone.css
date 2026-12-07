@@ -18,9 +18,7 @@ body {
 .demo-header {
     flex: 0 0 auto;
     z-index: 50;
-    background: linear-gradient(180deg, rgba(45, 45, 45, 0.96), rgba(30, 30, 30, 0.96));
-    border-bottom: 1px solid var(--border-primary, #333);
-    box-shadow: var(--shadow-md, 0 2px 12px rgba(0, 0, 0, 0.35));
+    background: rgba(45, 45, 45, 0.96);
 }
 
 .demo-header__inner {
@@ -89,7 +87,7 @@ body {
     gap: 7px;
     padding: 7px 11px;
     border: 1px solid rgba(0, 200, 83, 0.35);
-    border-radius: 6px;
+    border-radius: 20px;
     color: var(--primary-color, #00c853);
     font-size: 14px;
     font-weight: 600;
