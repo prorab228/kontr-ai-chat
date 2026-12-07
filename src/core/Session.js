@@ -14,7 +14,6 @@ import { AiSettingsModal } from '../ui/SettingsModal.js';
 import { loadAiSettings } from '../providers/settings.js';
 import { COMPACT_TOOL, COMPACT_TOOL_NAME, COMPACT_NUDGE_PREFIX, compactMessages, shouldNudgeCompact } from './compaction.js';
 import { IndexedDBStore } from '../history/IndexedDBStore.js';
-import { MemoryStore } from '../history/MemoryStore.js';
 import { createHistoryId, titleFromTranscript, cloneMessagesForHistory, HISTORY_VERSION } from '../history/conversation.js';
 
 const MAX_ITER = 300;               // шагов на один ход
@@ -229,9 +228,9 @@ export class ChatSession {
             const items = await this.historyStore.list(this.historyNamespace);
             this.panel.renderHistoryList(items, this.historyId);
         } catch (err) {
-            console.warn('[AI] История недоступна, работаю без сохранения:', err);
-            this.historyStore = new MemoryStore();
-            this.panel.renderHistoryList([], this.historyId);
+            console.warn('[AI] История недоступна:', err);
+            this.historyEnabled = false;
+            this.panel.setHistoryEnabled(false);
         }
     }
 

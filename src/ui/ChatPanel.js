@@ -1028,7 +1028,9 @@ export class AiChatPanel {
         for (const entry of entries) {
             if (!entry) continue;
             if (entry.role === 'assistant') {
-                this.addMessage('assistant', entry.text || '', { reasoning: entry.reasoning || '' });
+                const bubble = this.startStreamMessage();
+                if (entry.reasoning) bubble.pushReasoning(entry.reasoning);
+                bubble.finish(entry.text || '');
             } else if (entry.role === 'error') {
                 this.addMessage('error', entry.text || '');
             } else {
@@ -1174,7 +1176,7 @@ export class AiChatPanel {
         }[role] || 'ai-message-assistant';
 
         div.className = `ai-message ${roleClass}`;
-        if (role === 'assistant') this._appendAssistantMessage(div, text, options.reasoning);
+        if (role === 'assistant') div.innerHTML = formatAssistantText(text);
         else div.textContent = text;
 
         const images = Array.isArray(options.images) ? options.images : [];
@@ -1216,44 +1218,12 @@ export class AiChatPanel {
         if (!this._replaying) {
             this._transcript.push({
                 role,
-                text: String(text || ''),
-                reasoning: options.reasoning || ''
+                text: String(text || '')
             });
         }
         // Своё сообщение пользователя всегда уводит вниз; ответы и ошибки
         // не дёргают, если он явно ушёл читать выше.
         this.scrollBottom({ onlyIfNear: role !== 'user' });
         return div;
-    }
-
-    /** Ответ ассистента с необязательным блоком рассуждений. */
-    _appendAssistantMessage(div, text, reasoning = '') {
-        const value = String(reasoning || '');
-        if (!value) {
-            div.innerHTML = formatAssistantText(text);
-            return;
-        }
-
-        const reasoningEl = document.createElement('div');
-        reasoningEl.className = 'property-hint';
-        reasoningEl.hidden = true;
-        reasoningEl.textContent = value;
-
-        const toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'property-hint';
-        toggle.style.cssText = 'border:0;background:none;padding:0;cursor:pointer;text-decoration:underline;';
-        toggle.textContent = 'Показать рассуждения';
-        toggle.addEventListener('click', () => {
-            const hidden = reasoningEl.hidden;
-            reasoningEl.hidden = !hidden;
-            toggle.textContent = hidden ? 'Скрыть рассуждения' : 'Показать рассуждения';
-        });
-
-        const answer = document.createElement('div');
-        answer.className = 'ai-message-text';
-        answer.innerHTML = formatAssistantText(text);
-
-        div.append(reasoningEl, toggle, answer);
     }
 }

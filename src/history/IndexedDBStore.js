@@ -3,7 +3,7 @@ import { HISTORY_VERSION, summarize } from './conversation.js';
 const DB_NAME = 'kontr-ai-chat-history';
 const DB_VERSION = 1;
 const STORE = 'conversations';
-const MAX_CONVERSATIONS = 100;
+const MAX_CONVERSATIONS = 30;
 
 /**
  * Локальная история диалогов в IndexedDB.
