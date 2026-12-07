@@ -13,7 +13,7 @@ are supplied by the host — the chat itself knows nothing about the domain.
 
 It is used in [KontrCAD](https://www.kontrcad.ru), a Russian online 3D CAD.
 
-![Screenshot](docs/screenshot.png)
+<img src="docs/chat-preview.gif" alt="Kontr AI Chat demo" width="760">
 
 ## Demo
 

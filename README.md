@@ -14,7 +14,7 @@
 Чат используется в [КонтрCAD](https://www.kontrcad.ru) — российском
 онлайн-3D-САПР.
 
-![Скриншот](docs/screenshot.png)
+<img src="docs/chat-preview.gif" alt="Демонстрация Kontr AI Chat" width="760">
 
 ## Демо
 
