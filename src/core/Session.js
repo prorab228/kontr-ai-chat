@@ -135,6 +135,7 @@ export class ChatSession {
         this.historyStore = (host.history && typeof host.history === 'object' && host.history.store) || null;
         this.historyId = null;
         this.historyCreatedAt = null;
+        this.historyUpdatedAt = null;
         this._historyReady = null;
         this._savingHistory = null;
         // Телеметрия usage за сессию.
@@ -1239,18 +1240,21 @@ export class ChatSession {
     // ======================================================================
     //  История диалогов
     // ======================================================================
-    async saveHistory() {
+    async saveHistory({ touch = true } = {}) {
         if (!this.historyEnabled || !this.historyStore) return;
         const transcript = this.panel?.getTranscript ? this.panel.getTranscript() : [];
         if (!this.messages.length && !transcript.length) return;
         if (this._savingHistory) return this._savingHistory;
 
+        const updatedAt = touch
+            ? Date.now()
+            : (this.historyUpdatedAt || this.historyCreatedAt || Date.now());
         const conversation = {
             id: this.historyId || createHistoryId(),
             namespace: this.historyNamespace,
             title: titleFromTranscript(transcript),
             createdAt: this.historyCreatedAt || Date.now(),
-            updatedAt: Date.now(),
+            updatedAt,
             version: HISTORY_VERSION,
             messages: cloneMessagesForHistory(this.messages),
             display: transcript
@@ -1261,6 +1265,7 @@ export class ChatSession {
                 const saved = await this.historyStore.save(conversation);
                 this.historyId = saved.id || conversation.id;
                 this.historyCreatedAt = saved.createdAt || conversation.createdAt;
+                this.historyUpdatedAt = saved.updatedAt || updatedAt;
                 await this._refreshHistoryList();
             } catch (err) {
                 console.warn('[AI] Не удалось сохранить историю:', err);
@@ -1291,9 +1296,10 @@ export class ChatSession {
             this.stop();
             await this._waitForIdle();
         }
-        await this.saveHistory();
+        await this.saveHistory({ touch: false });
         this.historyId = null;
         this.historyCreatedAt = null;
+        this.historyUpdatedAt = null;
         this._clearChat();
         await this._refreshHistoryList();
     }
@@ -1305,7 +1311,7 @@ export class ChatSession {
             this.stop();
             await this._waitForIdle();
         }
-        await this.saveHistory();
+        await this.saveHistory({ touch: false });
         const conversation = await this.historyStore.load(this.historyNamespace, id);
         if (!conversation) return;
 
@@ -1314,6 +1320,7 @@ export class ChatSession {
             : [];
         this.historyId = conversation.id;
         this.historyCreatedAt = conversation.createdAt || Date.now();
+        this.historyUpdatedAt = conversation.updatedAt || this.historyCreatedAt;
         this.attachments = [];
         this._attachmentSeq = 0;
         this.usage = emptyUsageStats();
@@ -1338,6 +1345,7 @@ export class ChatSession {
         if (id === this.historyId) {
             this.historyId = null;
             this.historyCreatedAt = null;
+            this.historyUpdatedAt = null;
             this._clearChat();
         }
         await this.historyStore.delete(this.historyNamespace, id);
@@ -1354,6 +1362,7 @@ export class ChatSession {
         await this.historyStore.clear(this.historyNamespace);
         this.historyId = null;
         this.historyCreatedAt = null;
+        this.historyUpdatedAt = null;
         this._clearChat();
         await this._refreshHistoryList();
     }
@@ -1364,10 +1373,11 @@ export class ChatSession {
             this.stop();
             await this._waitForIdle();
         }
-        await this.saveHistory();
+        await this.saveHistory({ touch: false });
         this.historyNamespace = namespace;
         this.historyId = null;
         this.historyCreatedAt = null;
+        this.historyUpdatedAt = null;
         this._clearChat();
         await this._initHistory();
     }
