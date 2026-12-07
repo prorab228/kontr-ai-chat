@@ -182,10 +182,16 @@ const CHAT_TEMPLATE = `
         <aside class="ai-history-sidebar" id="aiHistorySidebar" hidden>
             <div class="ai-history-head">
                 <span class="ai-history-title">История</span>
-                <button id="aiHistoryNewBtn" class="ai-icon-btn" type="button"
-                        data-tooltip-title="Новый диалог">
-                    <i class="fas fa-plus"></i>
-                </button>
+                <div class="ai-history-head__actions">
+                    <button id="aiHistoryNewBtn" class="ai-icon-btn" type="button"
+                            data-tooltip-title="Новый диалог">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button id="aiHistoryCloseBtn" class="ai-icon-btn" type="button"
+                            data-tooltip-title="Закрыть историю">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
             </div>
             <div class="ai-history-list" id="aiHistoryList"></div>
             <div class="ai-history-foot">
@@ -301,6 +307,7 @@ export class AiChatPanel {
         this.historySidebar = q('aiHistorySidebar');
         this.historyList = q('aiHistoryList');
         this.historyNewBtn = q('aiHistoryNewBtn');
+        this.historyCloseBtn = q('aiHistoryCloseBtn');
         this.historyClearBtn = q('aiHistoryClearBtn');
         this.historyToggleBtn = q('aiHistoryToggleBtn');
 
@@ -364,6 +371,11 @@ export class AiChatPanel {
         }
         if (this.historyClearBtn) {
             this.historyClearBtn.addEventListener('click', () => this.handlers.onHistoryClear && this.handlers.onHistoryClear());
+        }
+        if (this.historyCloseBtn && this.historySidebar) {
+            this.historyCloseBtn.addEventListener('click', () => {
+                this.historySidebar.hidden = true;
+            });
         }
         if (this.historyToggleBtn && this.historySidebar) {
             this.historyToggleBtn.addEventListener('click', () => {
