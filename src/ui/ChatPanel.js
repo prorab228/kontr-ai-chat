@@ -219,9 +219,6 @@ const CHAT_TEMPLATE = `
                           placeholder="Сообщение…"></textarea>
 
                 <div class="ai-composer__bar">
-                    <button id="aiNewChatBtn" class="ai-icon-btn" data-tooltip-title="Новый диалог">
-                        <i class="fas fa-plus"></i>
-                    </button>
                     <button id="aiHistoryToggleBtn" class="ai-icon-btn" type="button"
                             data-tooltip-title="История" hidden>
                         <i class="fas fa-clock-rotate-left"></i>
@@ -289,7 +286,6 @@ export class AiChatPanel {
         this.composer = q('aiComposer');
         this.input = q('aiChatInput');
         this.sendBtn = q('aiChatSendBtn');
-        this.newChatBtn = q('aiNewChatBtn');
         this.attachBtn = q('aiAttachBtn');
         this.fileInput = q('aiFileInput');
         this.modelBtn = q('aiModelBtn');
@@ -363,9 +359,6 @@ export class AiChatPanel {
 
         if (this.sendBtn) {
             this.sendBtn.addEventListener('click', () => this.handlers.onSend && this.handlers.onSend());
-        }
-        if (this.newChatBtn) {
-            this.newChatBtn.addEventListener('click', () => this.handlers.onNewChat && this.handlers.onNewChat());
         }
         if (this.historyNewBtn) {
             this.historyNewBtn.addEventListener('click', () => this.handlers.onNewChat && this.handlers.onNewChat());
@@ -608,7 +601,7 @@ export class AiChatPanel {
     }
 
     setBusy(busy) {
-        [this.attachBtn, this.newChatBtn, this.modelBtn, this.roleBtn]
+        [this.attachBtn, this.modelBtn, this.roleBtn]
             .forEach((element) => { if (element) element.disabled = busy; });
 
         if (this.sendBtn) {

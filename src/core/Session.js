@@ -214,7 +214,7 @@ export class ChatSession {
         await this._refreshModels();
         this._syncModel();
         this._showWelcome();
-        await this._initHistory();
+        await this._initHistory({ autoOpen: true });
 
         console.log(
             `[AI] Ассистент готов: ${this.providerId || '—'}/${this.modelId || '—'}, ` +
@@ -223,12 +223,15 @@ export class ChatSession {
         );
     }
 
-    async _initHistory() {
+    async _initHistory({ autoOpen = false } = {}) {
         if (!this.historyEnabled) return;
         try {
             if (!this.historyStore) this.historyStore = new IndexedDBStore();
             const items = await this.historyStore.list(this.historyNamespace);
             this.panel.renderHistoryList(items, this.historyId);
+            if (autoOpen && !this.historyId && items.length) {
+                await this.openConversation(items[0].id);
+            }
         } catch (err) {
             console.warn('[AI] История недоступна:', err);
             this.historyEnabled = false;
@@ -1406,7 +1409,7 @@ export class ChatSession {
         this.historyCreatedAt = null;
         this.historyUpdatedAt = null;
         this._clearChat();
-        await this._initHistory();
+        await this._initHistory({ autoOpen: true });
     }
 
     /** Очистить историю проекта без диалога подтверждения. */
