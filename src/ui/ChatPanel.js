@@ -195,6 +195,7 @@ const CHAT_TEMPLATE = `
             </div>
             <div class="ai-history-list" id="aiHistoryList"></div>
             <div class="ai-history-foot">
+                <div class="ai-history-note">История хранится локально в браузере</div>
                 <button id="aiHistoryClearBtn" class="ai-history-clear" type="button">
                     Очистить историю
                 </button>

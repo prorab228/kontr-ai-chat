@@ -156,6 +156,14 @@
     border-top: 1px solid var(--border-primary, #333);
 }
 
+.ai-history-note {
+    margin: 0 0 8px;
+    color: var(--text-secondary, #888);
+    font-size: 11px;
+    line-height: 1.35;
+    text-align: center;
+}
+
 .ai-history-clear {
     width: 100%;
     padding: 7px 10px;
