@@ -195,8 +195,8 @@ const CHAT_TEMPLATE = `
                             data-tooltip-title="Закрыть историю">
                         <i class="fas fa-times"></i>
                     </button>
-                    <div class="ai-history-menu" id="aiHistoryMenu" hidden>
-                        <button id="aiHistoryClearBtn" class="ai-history-menu__item" type="button">
+                    <div class="ai-model-menu ai-history-menu" id="aiHistoryMenu" hidden>
+                        <button id="aiHistoryClearBtn" class="ai-model-menu__item" type="button">
                             <i class="fas fa-trash-can"></i>
                             Очистить историю
                         </button>
