@@ -187,18 +187,25 @@ const CHAT_TEMPLATE = `
                             data-tooltip-title="Новый диалог">
                         <i class="fas fa-plus"></i>
                     </button>
+                    <button id="aiHistoryMenuBtn" class="ai-icon-btn" type="button"
+                            data-tooltip-title="Меню истории">
+                        <i class="fas fa-ellipsis-vertical"></i>
+                    </button>
                     <button id="aiHistoryCloseBtn" class="ai-icon-btn" type="button"
                             data-tooltip-title="Закрыть историю">
                         <i class="fas fa-times"></i>
                     </button>
+                    <div class="ai-history-menu" id="aiHistoryMenu" hidden>
+                        <button id="aiHistoryClearBtn" class="ai-history-menu__item" type="button">
+                            <i class="fas fa-trash-can"></i>
+                            Очистить историю
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="ai-history-list" id="aiHistoryList"></div>
             <div class="ai-history-foot">
                 <div class="ai-history-note">История хранится локально в браузере</div>
-                <button id="aiHistoryClearBtn" class="ai-history-clear" type="button">
-                    Очистить историю
-                </button>
             </div>
         </aside>
 
@@ -304,6 +311,8 @@ export class AiChatPanel {
         this.historySidebar = q('aiHistorySidebar');
         this.historyList = q('aiHistoryList');
         this.historyNewBtn = q('aiHistoryNewBtn');
+        this.historyMenuBtn = q('aiHistoryMenuBtn');
+        this.historyMenu = q('aiHistoryMenu');
         this.historyCloseBtn = q('aiHistoryCloseBtn');
         this.historyClearBtn = q('aiHistoryClearBtn');
         this.historyToggleBtn = q('aiHistoryToggleBtn');
@@ -364,7 +373,23 @@ export class AiChatPanel {
             this.historyNewBtn.addEventListener('click', () => this.handlers.onNewChat && this.handlers.onNewChat());
         }
         if (this.historyClearBtn) {
-            this.historyClearBtn.addEventListener('click', () => this.handlers.onHistoryClear && this.handlers.onHistoryClear());
+            this.historyClearBtn.addEventListener('click', () => {
+                this.historyMenu.hidden = true;
+                this.handlers.onHistoryClear && this.handlers.onHistoryClear();
+            });
+        }
+        if (this.historyMenuBtn && this.historyMenu) {
+            this.historyMenuBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                this.historyMenu.hidden = !this.historyMenu.hidden;
+            });
+            document.addEventListener('mousedown', (event) => {
+                if (!this.historyMenu.hidden
+                    && !this.historyMenu.contains(event.target)
+                    && !this.historyMenuBtn.contains(event.target)) {
+                    this.historyMenu.hidden = true;
+                }
+            });
         }
         if (this.historyCloseBtn && this.historySidebar) {
             this.historyCloseBtn.addEventListener('click', () => {
@@ -425,7 +450,10 @@ export class AiChatPanel {
                     event.preventDefault();
                     this.handlers.onSend && this.handlers.onSend();
                 }
-                if (event.key === 'Escape') this.closeModelMenu();
+                if (event.key === 'Escape') {
+                    this.closeModelMenu();
+                    if (this.historyMenu) this.historyMenu.hidden = true;
+                }
             });
         }
 
