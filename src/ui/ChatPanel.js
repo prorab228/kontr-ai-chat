@@ -196,7 +196,11 @@ const CHAT_TEMPLATE = `
                         <i class="fas fa-times"></i>
                     </button>
                     <div class="ai-model-menu ai-history-menu" id="aiHistoryMenu" hidden>
-                        <button id="aiHistoryClearBtn" class="ai-model-menu__item" type="button">
+                        <button id="aiHistoryGroupBtn" class="ai-model-menu__item" type="button" aria-pressed="true">
+                            <i id="aiHistoryGroupIcon" class="fas fa-check"></i>
+                            <span id="aiHistoryGroupLabel">Все проекты</span>
+                        </button>
+                        <button id="aiHistoryClearBtn" class="ai-model-menu__item ai-model-menu__settings" type="button">
                             <i class="fas fa-trash-can"></i>
                             Очистить историю
                         </button>
@@ -313,6 +317,9 @@ export class AiChatPanel {
         this.historyNewBtn = q('aiHistoryNewBtn');
         this.historyMenuBtn = q('aiHistoryMenuBtn');
         this.historyMenu = q('aiHistoryMenu');
+        this.historyGroupBtn = q('aiHistoryGroupBtn');
+        this.historyGroupIcon = q('aiHistoryGroupIcon');
+        this.historyGroupLabel = q('aiHistoryGroupLabel');
         this.historyCloseBtn = q('aiHistoryCloseBtn');
         this.historyClearBtn = q('aiHistoryClearBtn');
         this.historyToggleBtn = q('aiHistoryToggleBtn');
@@ -372,6 +379,12 @@ export class AiChatPanel {
         if (this.historyNewBtn) {
             this.historyNewBtn.addEventListener('click', () => this.handlers.onNewChat && this.handlers.onNewChat());
         }
+        if (this.historyGroupBtn) {
+            this.historyGroupBtn.addEventListener('click', () => {
+                this.historyMenu.hidden = true;
+                this.handlers.onHistoryGroupToggle && this.handlers.onHistoryGroupToggle();
+            });
+        }
         if (this.historyClearBtn) {
             this.historyClearBtn.addEventListener('click', () => {
                 this.historyMenu.hidden = true;
@@ -407,7 +420,10 @@ export class AiChatPanel {
                 if (remove) {
                     event.stopPropagation();
                     if (this.handlers.onHistoryDelete) {
-                        this.handlers.onHistoryDelete(remove.dataset.historyDelete);
+                        this.handlers.onHistoryDelete(
+                            remove.dataset.historyDelete,
+                            remove.dataset.historyNamespace || undefined
+                        );
                     }
                     return;
                 }
@@ -416,7 +432,10 @@ export class AiChatPanel {
                     if (this._historyLayout === 'drawer' && this.historySidebar) {
                         this.historySidebar.hidden = true;
                     }
-                    this.handlers.onHistoryOpen(open.dataset.historyId);
+                    this.handlers.onHistoryOpen(
+                        open.dataset.historyId,
+                        open.dataset.historyNamespace || undefined
+                    );
                 }
             });
         }
@@ -1017,14 +1036,63 @@ export class AiChatPanel {
         if (this.historyToggleBtn) this.historyToggleBtn.hidden = !this._historyEnabled;
     }
 
+    setHistoryGrouping(enabled) {
+        if (this.historyGroupBtn) {
+            this.historyGroupBtn.setAttribute('aria-pressed', String(!!enabled));
+        }
+        if (this.historyGroupIcon) {
+            this.historyGroupIcon.className = enabled ? 'fas fa-check' : 'fas fa-layer-group';
+        }
+        if (this.historyGroupLabel) {
+            this.historyGroupLabel.textContent = 'Все проекты';
+        }
+    }
+
     /** Список диалогов в левой панели. */
-    renderHistoryList(items = [], currentId = null) {
+    renderHistoryList(items = [], currentId = null, options = {}) {
         if (!this.historyList) return;
         if (!items.length) {
             this.historyList.innerHTML = '<div class="ai-history-empty">Пока нет диалогов</div>';
             return;
         }
 
+        const {
+            groupByNamespace = false,
+            currentNamespace = null,
+            currentProjectName = ''
+        } = options;
+
+        if (!groupByNamespace) {
+            this.historyList.innerHTML = this._renderHistoryGroups(items, currentId, currentNamespace);
+            return;
+        }
+
+        const byNamespace = new Map();
+        for (const item of items) {
+            const namespace = item.namespace || '';
+            if (!byNamespace.has(namespace)) byNamespace.set(namespace, []);
+            byNamespace.get(namespace).push(item);
+        }
+        const groups = [...byNamespace.entries()].sort((a, b) => {
+            if (a[0] === currentNamespace) return -1;
+            if (b[0] === currentNamespace) return 1;
+            return (b[1][0]?.updatedAt || 0) - (a[1][0]?.updatedAt || 0);
+        });
+
+        this.historyList.innerHTML = groups.map(([namespace, list]) => {
+            const label = namespace === currentNamespace && currentProjectName
+                ? currentProjectName
+                : (list[0].projectName || this._historyNamespaceLabel(namespace));
+            return `
+                <div class="ai-history-folder">
+                    <div class="ai-history-group__label">${escapeHtml(label)}</div>
+                    ${this._renderHistoryGroups(list, currentId, currentNamespace)}
+                </div>
+            `;
+        }).join('');
+    }
+
+    _renderHistoryGroups(items, currentId, currentNamespace) {
         const groups = new Map();
         for (const item of items) {
             const label = historyDateLabel(item.updatedAt);
@@ -1032,20 +1100,27 @@ export class AiChatPanel {
             groups.get(label).push(item);
         }
 
-        const html = [...groups.entries()].map(([label, list]) => `
+        return [...groups.entries()].map(([label, list]) => `
             <div class="ai-history-group">
                 <div class="ai-history-group__label">${escapeHtml(label)}</div>
                 ${list.map((item) => {
-                    const active = item.id === currentId ? ' is-active' : '';
+                    const active = item.id === currentId
+                        && (!currentNamespace || item.namespace === currentNamespace)
+                        ? ' is-active'
+                        : '';
                     const count = Number(item.messageCount) || 0;
                     const time = historyTime(item.updatedAt);
                     return `
                         <div class="ai-history-item${active}">
-                            <button type="button" class="ai-history-open" data-history-id="${escapeAttr(item.id)}">
+                            <button type="button" class="ai-history-open"
+                                    data-history-id="${escapeAttr(item.id)}"
+                                    data-history-namespace="${escapeAttr(item.namespace || '')}">
                                 <span class="ai-history-item__title">${escapeHtml(item.title || 'Новый диалог')}</span>
                                 <span class="ai-history-item__meta">${count} ${plural(count, 'сообщение', 'сообщения', 'сообщений')}${time ? ` · ${time}` : ''}</span>
                             </button>
-                            <button type="button" class="ai-history-delete" data-history-delete="${escapeAttr(item.id)}"
+                            <button type="button" class="ai-history-delete"
+                                    data-history-delete="${escapeAttr(item.id)}"
+                                    data-history-namespace="${escapeAttr(item.namespace || '')}"
                                     data-tooltip-title="Удалить диалог">
                                 <i class="fas fa-trash"></i>
                             </button>
@@ -1054,7 +1129,12 @@ export class AiChatPanel {
                 }).join('')}
             </div>
         `).join('');
-        this.historyList.innerHTML = html;
+    }
+
+    _historyNamespaceLabel(namespace) {
+        const key = String(namespace || '').replace(/^project:/, '');
+        if (!key || key === 'default') return 'Без проекта';
+        return `Проект ${key.length > 8 ? `${key.slice(0, 8)}…` : key}`;
     }
 
     getTranscript() {

@@ -66,6 +66,15 @@ export class IndexedDBStore {
             .map(summarize);
     }
 
+    async listAll() {
+        const db = await this._open();
+        const all = await this._all(db);
+        return all
+            .filter(Boolean)
+            .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+            .map(summarize);
+    }
+
     async load(namespace, id) {
         const db = await this._open();
         const item = await new Promise((resolve, reject) => {

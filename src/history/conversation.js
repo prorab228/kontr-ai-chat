@@ -43,6 +43,8 @@ export function summarize(conversation) {
     return {
         id: conversation.id,
         namespace: conversation.namespace,
+        projectName: conversation.projectName || '',
+        projectUid: conversation.projectUid || null,
         title: conversation.title,
         createdAt: conversation.createdAt,
         updatedAt: conversation.updatedAt,

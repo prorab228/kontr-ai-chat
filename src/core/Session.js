@@ -133,6 +133,13 @@ export class ChatSession {
             || 'default';
         this.historyLayout = (host.history && typeof host.history === 'object' && host.history.layout)
             || 'sidebar';
+        this.historyProjectName = (host.history && typeof host.history === 'object' && host.history.projectName)
+            || '';
+        this.historyProjectUid = (host.history && typeof host.history === 'object' && host.history.projectUid)
+            || null;
+        this.historyGroupByNamespace = (host.history && typeof host.history === 'object' && host.history.groupByNamespace === true);
+        this.historyOnOpenNamespace = (host.history && typeof host.history === 'object' && host.history.onOpenNamespace)
+            || null;
         this.historyStore = (host.history && typeof host.history === 'object' && host.history.store) || null;
         this.historyId = null;
         this.historyCreatedAt = null;
@@ -164,8 +171,9 @@ export class ChatSession {
             onAttachFiles: (files) => this._addAttachments(files),
             onRemoveAttachment: (id) => this._removeAttachment(id),
             onImageClick: host.onImageClick,
-            onHistoryOpen: (id) => this.openConversation(id),
-            onHistoryDelete: (id) => this.deleteConversation(id),
+            onHistoryOpen: (id, namespace) => this.openConversation(id, namespace),
+            onHistoryDelete: (id, namespace) => this.deleteConversation(id, namespace),
+            onHistoryGroupToggle: () => this.setHistoryGrouping(!this.historyGroupByNamespace),
             onHistoryClear: () => this.clearHistory()
         });
 
@@ -187,6 +195,7 @@ export class ChatSession {
 
         this.panel.init();
         this.panel.setHistoryEnabled(this.historyEnabled, this.historyLayout);
+        this.panel.setHistoryGrouping(this.historyGroupByNamespace);
         this.panel.setUsageVisible(loadAiSettings().showUsageBar !== false);
         this.panel.renderRoleMenu(Object.values(ROLES), (roleId) => this.setRole(roleId));
         this.panel.setRole(getRole(this.roleId));
@@ -227,10 +236,19 @@ export class ChatSession {
         if (!this.historyEnabled) return;
         try {
             if (!this.historyStore) this.historyStore = new IndexedDBStore();
-            const items = await this.historyStore.list(this.historyNamespace);
-            this.panel.renderHistoryList(items, this.historyId);
-            if (autoOpen && !this.historyId && items.length) {
-                await this.openConversation(items[0].id);
+            const items = this.historyGroupByNamespace
+                ? await this.historyStore.listAll()
+                : await this.historyStore.list(this.historyNamespace);
+            this.panel.renderHistoryList(items, this.historyId, {
+                groupByNamespace: this.historyGroupByNamespace,
+                currentNamespace: this.historyNamespace,
+                currentProjectName: this.historyProjectName
+            });
+            if (autoOpen && !this.historyId) {
+                const latest = this.historyGroupByNamespace
+                    ? items.find((item) => item.namespace === this.historyNamespace)
+                    : items[0];
+                if (latest) await this.openConversation(latest.id);
             }
         } catch (err) {
             console.warn('[AI] История недоступна:', err);
@@ -1256,6 +1274,8 @@ export class ChatSession {
         const conversation = {
             id: this.historyId || createHistoryId(),
             namespace: this.historyNamespace,
+            projectName: this.historyProjectName || null,
+            projectUid: this.historyProjectUid || null,
             title: titleFromTranscript(transcript),
             createdAt: this.historyCreatedAt || Date.now(),
             updatedAt,
@@ -1283,8 +1303,14 @@ export class ChatSession {
     async _refreshHistoryList() {
         if (!this.historyEnabled || !this.historyStore) return;
         try {
-            const items = await this.historyStore.list(this.historyNamespace);
-            this.panel.renderHistoryList(items, this.historyId);
+            const items = this.historyGroupByNamespace
+                ? await this.historyStore.listAll()
+                : await this.historyStore.list(this.historyNamespace);
+            this.panel.renderHistoryList(items, this.historyId, {
+                groupByNamespace: this.historyGroupByNamespace,
+                currentNamespace: this.historyNamespace,
+                currentProjectName: this.historyProjectName
+            });
         } catch (err) {
             console.warn('[AI] Не удалось прочитать историю:', err);
         }
@@ -1293,6 +1319,14 @@ export class ChatSession {
     async listConversations() {
         if (!this.historyEnabled || !this.historyStore) return [];
         return this.historyStore.list(this.historyNamespace);
+    }
+
+    async setHistoryGrouping(enabled) {
+        const value = !!enabled;
+        if (this.historyGroupByNamespace === value) return;
+        this.historyGroupByNamespace = value;
+        this.panel.setHistoryGrouping(value);
+        await this._initHistory();
     }
 
     async newChat() {
@@ -1308,15 +1342,22 @@ export class ChatSession {
         await this._refreshHistoryList();
     }
 
-    async openConversation(id) {
-        if (!this.historyEnabled || !this.historyStore || !id || id === this.historyId) return;
+    async openConversation(id, namespace = this.historyNamespace) {
+        if (!this.historyEnabled || !this.historyStore || !id) return;
+        if (namespace !== this.historyNamespace) {
+            if (typeof this.historyOnOpenNamespace === 'function') {
+                this.historyOnOpenNamespace({ namespace, id });
+            }
+            return;
+        }
+        if (id === this.historyId) return;
         // Не переключаемся посреди стрима: останавливаем и ждём завершения хода.
         if (this._sending) {
             this.stop();
             await this._waitForIdle();
         }
         await this.saveHistory({ touch: false });
-        const conversation = await this.historyStore.load(this.historyNamespace, id);
+        const conversation = await this.historyStore.load(namespace, id);
         if (!conversation) return;
 
         this.messages = Array.isArray(conversation.messages)
@@ -1339,8 +1380,14 @@ export class ChatSession {
         this.panel.focusInput();
     }
 
-    async deleteConversation(id) {
+    async deleteConversation(id, namespace = this.historyNamespace) {
         if (!this.historyEnabled || !this.historyStore || !id) return;
+        if (namespace !== this.historyNamespace) {
+            if (!(await this._confirm('Удалить выбранный диалог?', 'Удаление диалога'))) return;
+            await this.historyStore.delete(namespace, id);
+            await this._refreshHistoryList();
+            return;
+        }
         if (!(await this._confirm('Удалить выбранный диалог?', 'Удаление диалога'))) return;
         if (this._sending) {
             this.stop();
@@ -1371,7 +1418,7 @@ export class ChatSession {
         await this._refreshHistoryList();
     }
 
-    async setHistoryNamespace(namespace, { migrateCurrent = false } = {}) {
+    async setHistoryNamespace(namespace, { migrateCurrent = false, projectName = '', projectUid = null } = {}) {
         if (!namespace || namespace === this.historyNamespace) return;
         if (this._sending) {
             this.stop();
@@ -1379,6 +1426,8 @@ export class ChatSession {
         }
         const oldNamespace = this.historyNamespace;
         await this.saveHistory({ touch: false });
+        this.historyProjectName = projectName || '';
+        this.historyProjectUid = projectUid || null;
 
         if (migrateCurrent && this.historyId && this.historyStore) {
             try {
