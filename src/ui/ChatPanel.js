@@ -1077,7 +1077,9 @@ export class AiChatPanel {
             this.historyGroupLabel.textContent = 'Все проекты';
         }
         if (this.historyClearLabel) {
-            this.historyClearLabel.textContent = enabled ? 'Очистить всё' : 'Очистить историю';
+            this.historyClearLabel.textContent = enabled
+                ? 'Очистить всю историю'
+                : 'Очистить историю проекта';
         }
     }
 
