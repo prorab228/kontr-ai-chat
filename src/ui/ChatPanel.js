@@ -331,7 +331,7 @@ export class AiChatPanel {
 
         this._modelMenu = null;
         this._outsideHandler = null;
-        this._collapsedHistoryNamespaces = new Set();
+        this._expandedHistoryNamespaces = new Set();
         this._roleItems = [];
         this._usageVisible = true;
         this._usageStarted = false;
@@ -434,15 +434,15 @@ export class AiChatPanel {
                     const folder = folderToggle.closest('.ai-history-folder');
                     if (!folder) return;
                     const namespace = folderToggle.dataset.historyFolderToggle;
-                    const collapsed = !folder.classList.contains('is-collapsed');
-                    folder.classList.toggle('is-collapsed', collapsed);
-                    folderToggle.setAttribute('aria-expanded', String(!collapsed));
+                    const willCollapse = !folder.classList.contains('is-collapsed');
+                    folder.classList.toggle('is-collapsed', willCollapse);
+                    folderToggle.setAttribute('aria-expanded', String(!willCollapse));
                     const icon = folderToggle.querySelector('.ai-history-folder__chevron');
                     if (icon) {
-                        icon.className = `fas fa-chevron-${collapsed ? 'right' : 'down'} ai-history-folder__chevron`;
+                        icon.className = `fas fa-chevron-${willCollapse ? 'right' : 'down'} ai-history-folder__chevron`;
                     }
-                    if (collapsed) this._collapsedHistoryNamespaces.add(namespace);
-                    else this._collapsedHistoryNamespaces.delete(namespace);
+                    if (willCollapse) this._expandedHistoryNamespaces.delete(namespace);
+                    else this._expandedHistoryNamespaces.add(namespace);
                     return;
                 }
                 const remove = event.target.closest('[data-history-delete]');
@@ -1112,7 +1112,7 @@ export class AiChatPanel {
             const label = namespace === currentNamespace && currentProjectName
                 ? currentProjectName
                 : (list[0].projectName || this._historyNamespaceLabel(namespace));
-            const collapsed = this._collapsedHistoryNamespaces.has(namespace);
+            const collapsed = !this._expandedHistoryNamespaces.has(namespace);
             return `
                 <div class="ai-history-folder${collapsed ? ' is-collapsed' : ''}">
                     <button type="button" class="ai-history-folder__toggle"
