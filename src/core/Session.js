@@ -1347,7 +1347,13 @@ export class ChatSession {
         if (!this.historyEnabled || !this.historyStore || !id) return;
         if (namespace !== this.historyNamespace) {
             if (typeof this.historyOnOpenNamespace === 'function') {
-                this.historyOnOpenNamespace({ namespace, id });
+                const conversation = await this.historyStore.load(namespace, id);
+                if (!conversation) return;
+                await this.historyOnOpenNamespace({
+                    namespace,
+                    id,
+                    projectUid: conversation.projectUid || null
+                });
             }
             return;
         }
