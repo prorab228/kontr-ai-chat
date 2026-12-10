@@ -333,6 +333,7 @@ export class AiChatPanel {
         this._modelMenu = null;
         this._outsideHandler = null;
         this._expandedHistoryNamespaces = new Set();
+        this._historyGrouping = false;
         this._roleItems = [];
         this._usageVisible = true;
         this._usageStarted = false;
@@ -1067,6 +1068,7 @@ export class AiChatPanel {
     }
 
     setHistoryGrouping(enabled) {
+        this._historyGrouping = !!enabled;
         if (this.historyGroupBtn) {
             this.historyGroupBtn.setAttribute('aria-pressed', String(!!enabled));
         }
@@ -1079,7 +1081,7 @@ export class AiChatPanel {
         if (this.historyClearLabel) {
             this.historyClearLabel.textContent = enabled
                 ? 'Очистить всю историю'
-                : 'Очистить историю проекта';
+                : 'Очистить историю';
         }
     }
 

@@ -1416,8 +1416,8 @@ export class ChatSession {
         const clearAll = this.historyGroupByNamespace
             && typeof this.historyStore.clearAll === 'function';
         const question = clearAll
-            ? 'Очистить всю историю диалогов во всех проектах?'
-            : 'Очистить историю текущего проекта?';
+            ? 'Очистить всю историю диалогов?'
+            : 'Очистить историю?';
         if (!(await this._confirm(question, 'Очистка истории'))) return;
         if (this._sending) {
             this.stop();
