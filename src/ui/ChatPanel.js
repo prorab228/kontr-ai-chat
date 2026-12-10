@@ -206,7 +206,7 @@ const CHAT_TEMPLATE = `
                         </button>
                         <button id="aiHistoryClearBtn" class="ai-model-menu__item ai-model-menu__settings" type="button">
                             <i class="fas fa-trash-can"></i>
-                            Очистить историю
+                            <span id="aiHistoryClearLabel">Очистить историю</span>
                         </button>
                     </div>
                 </div>
@@ -327,6 +327,7 @@ export class AiChatPanel {
         this.historyGroupLabel = q('aiHistoryGroupLabel');
         this.historyCloseBtn = q('aiHistoryCloseBtn');
         this.historyClearBtn = q('aiHistoryClearBtn');
+        this.historyClearLabel = q('aiHistoryClearLabel');
         this.historyToggleBtn = q('aiHistoryToggleBtn');
 
         this._modelMenu = null;
@@ -1074,6 +1075,9 @@ export class AiChatPanel {
         }
         if (this.historyGroupLabel) {
             this.historyGroupLabel.textContent = 'Все проекты';
+        }
+        if (this.historyClearLabel) {
+            this.historyClearLabel.textContent = enabled ? 'Очистить всё' : 'Очистить историю';
         }
     }
 

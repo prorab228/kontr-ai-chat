@@ -1413,12 +1413,18 @@ export class ChatSession {
 
     async clearHistory() {
         if (!this.historyEnabled || !this.historyStore) return;
-        if (!(await this._confirm('Очистить всю историю диалогов?', 'Очистка истории'))) return;
+        const clearAll = this.historyGroupByNamespace
+            && typeof this.historyStore.clearAll === 'function';
+        const question = clearAll
+            ? 'Очистить всю историю диалогов во всех проектах?'
+            : 'Очистить историю текущего проекта?';
+        if (!(await this._confirm(question, 'Очистка истории'))) return;
         if (this._sending) {
             this.stop();
             await this._waitForIdle();
         }
-        await this.historyStore.clear(this.historyNamespace);
+        if (clearAll) await this.historyStore.clearAll();
+        else await this.historyStore.clear(this.historyNamespace);
         this.historyId = null;
         this.historyCreatedAt = null;
         this.historyUpdatedAt = null;
