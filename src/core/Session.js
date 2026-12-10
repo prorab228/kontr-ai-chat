@@ -174,6 +174,7 @@ export class ChatSession {
             onHistoryOpen: (id, namespace) => this.openConversation(id, namespace),
             onHistoryDelete: (id, namespace) => this.deleteConversation(id, namespace),
             onHistoryGroupToggle: () => this.setHistoryGrouping(!this.historyGroupByNamespace),
+            onHistorySettings: () => this.settingsModal.open(this.providerId),
             onHistoryClear: () => this.clearHistory()
         });
 

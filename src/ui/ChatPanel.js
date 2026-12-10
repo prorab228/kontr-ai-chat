@@ -196,6 +196,10 @@ const CHAT_TEMPLATE = `
                         <i class="fas fa-times"></i>
                     </button>
                     <div class="ai-model-menu ai-history-menu" id="aiHistoryMenu" hidden>
+                        <button id="aiHistorySettingsBtn" class="ai-model-menu__item" type="button">
+                            <i class="fas fa-sliders-h"></i>
+                            Настройки агента
+                        </button>
                         <button id="aiHistoryGroupBtn" class="ai-model-menu__item" type="button" aria-pressed="true">
                             <i id="aiHistoryGroupIcon" class="fas fa-check"></i>
                             <span id="aiHistoryGroupLabel">Все проекты</span>
@@ -317,6 +321,7 @@ export class AiChatPanel {
         this.historyNewBtn = q('aiHistoryNewBtn');
         this.historyMenuBtn = q('aiHistoryMenuBtn');
         this.historyMenu = q('aiHistoryMenu');
+        this.historySettingsBtn = q('aiHistorySettingsBtn');
         this.historyGroupBtn = q('aiHistoryGroupBtn');
         this.historyGroupIcon = q('aiHistoryGroupIcon');
         this.historyGroupLabel = q('aiHistoryGroupLabel');
@@ -326,6 +331,7 @@ export class AiChatPanel {
 
         this._modelMenu = null;
         this._outsideHandler = null;
+        this._collapsedHistoryNamespaces = new Set();
         this._roleItems = [];
         this._usageVisible = true;
         this._usageStarted = false;
@@ -379,6 +385,12 @@ export class AiChatPanel {
         if (this.historyNewBtn) {
             this.historyNewBtn.addEventListener('click', () => this.handlers.onNewChat && this.handlers.onNewChat());
         }
+        if (this.historySettingsBtn) {
+            this.historySettingsBtn.addEventListener('click', () => {
+                this.historyMenu.hidden = true;
+                this.handlers.onHistorySettings && this.handlers.onHistorySettings();
+            });
+        }
         if (this.historyGroupBtn) {
             this.historyGroupBtn.addEventListener('click', () => {
                 this.historyMenu.hidden = true;
@@ -416,6 +428,23 @@ export class AiChatPanel {
         }
         if (this.historyList) {
             this.historyList.addEventListener('click', (event) => {
+                const folderToggle = event.target.closest('[data-history-folder-toggle]');
+                if (folderToggle) {
+                    event.stopPropagation();
+                    const folder = folderToggle.closest('.ai-history-folder');
+                    if (!folder) return;
+                    const namespace = folderToggle.dataset.historyFolderToggle;
+                    const collapsed = !folder.classList.contains('is-collapsed');
+                    folder.classList.toggle('is-collapsed', collapsed);
+                    folderToggle.setAttribute('aria-expanded', String(!collapsed));
+                    const icon = folderToggle.querySelector('.ai-history-folder__chevron');
+                    if (icon) {
+                        icon.className = `fas fa-chevron-${collapsed ? 'right' : 'down'} ai-history-folder__chevron`;
+                    }
+                    if (collapsed) this._collapsedHistoryNamespaces.add(namespace);
+                    else this._collapsedHistoryNamespaces.delete(namespace);
+                    return;
+                }
                 const remove = event.target.closest('[data-history-delete]');
                 if (remove) {
                     event.stopPropagation();
@@ -1083,10 +1112,19 @@ export class AiChatPanel {
             const label = namespace === currentNamespace && currentProjectName
                 ? currentProjectName
                 : (list[0].projectName || this._historyNamespaceLabel(namespace));
+            const collapsed = this._collapsedHistoryNamespaces.has(namespace);
             return `
-                <div class="ai-history-folder">
-                    <div class="ai-history-group__label">${escapeHtml(label)}</div>
-                    ${this._renderHistoryGroups(list, currentId, currentNamespace)}
+                <div class="ai-history-folder${collapsed ? ' is-collapsed' : ''}">
+                    <button type="button" class="ai-history-folder__toggle"
+                            data-history-folder-toggle="${escapeAttr(namespace)}"
+                            aria-expanded="${collapsed ? 'false' : 'true'}">
+                        <i class="fas fa-chevron-${collapsed ? 'right' : 'down'} ai-history-folder__chevron"></i>
+                        <span class="ai-history-folder__name">${escapeHtml(label)}</span>
+                        <span class="ai-history-folder__count">${list.length}</span>
+                    </button>
+                    <div class="ai-history-folder__items">
+                        ${this._renderHistoryGroups(list, currentId, currentNamespace)}
+                    </div>
                 </div>
             `;
         }).join('');

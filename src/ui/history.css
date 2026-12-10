@@ -73,6 +73,53 @@
     border-top: 1px solid var(--border-primary, #333);
 }
 
+.ai-history-folder__toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary, #aaa);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.ai-history-folder__toggle:hover {
+    color: var(--text-primary, #fff);
+}
+
+.ai-history-folder__chevron {
+    width: 12px;
+    flex-shrink: 0;
+    font-size: 10px;
+    text-align: center;
+}
+
+.ai-history-folder__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ai-history-folder__count {
+    margin-left: auto;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    opacity: 0.75;
+}
+
+.ai-history-folder.is-collapsed .ai-history-folder__items {
+    display: none;
+}
+
 .ai-history-title {
     font-size: 13px;
     font-weight: 700;
