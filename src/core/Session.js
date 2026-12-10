@@ -1352,7 +1352,8 @@ export class ChatSession {
                 await this.historyOnOpenNamespace({
                     namespace,
                     id,
-                    projectUid: conversation.projectUid || null
+                    projectUid: conversation.projectUid || null,
+                    projectName: conversation.projectName || ''
                 });
             }
             return;
