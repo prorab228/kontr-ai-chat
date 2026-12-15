@@ -32,7 +32,7 @@ the provider settings.
 - provider, model, temperature, timeout and key settings;
 - attachments: images and text files;
 - roles with a system prompt and a tool set;
-- tool calls with confirmation for mutating actions;
+- tool calls with confirmation for mutating actions and repair of malformed JSON arguments;
 - providers: public catalog plus host-provided ones;
 - local conversation history in IndexedDB.
 
@@ -156,6 +156,7 @@ src/
   core/roles.js          default roles
   history/               IndexedDB conversation store
   lib/tooltip/           tooltips and positioning (README and MIT inside)
+  lib/jsonrepair/        repair of malformed tool-call JSON arguments (ISC)
   ui/chat.css            chat theme
   ui/history.css         history sidebar
   ui/chat-code.css       code block styles

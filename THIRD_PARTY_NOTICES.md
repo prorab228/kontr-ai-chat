@@ -17,3 +17,17 @@ Licenses:
 - **Code:** MIT — https://opensource.org/license/mit
 
 Полные тексты и актуальные условия: https://fontawesome.com/license/free
+
+## jsonrepair 3.13.0
+
+Copyright (c) 2020-2025 by Jos de Jong — https://github.com/josdejong/jsonrepair
+
+Vendored files:
+
+- `src/lib/jsonrepair/index.js`
+- `src/lib/jsonrepair/regular/jsonrepair.js`
+- `src/lib/jsonrepair/utils/stringUtils.js`
+- `src/lib/jsonrepair/utils/JSONRepairError.js`
+- `src/lib/jsonrepair/LICENSE` — полный текст ISC
+
+License: **ISC** — https://opensource.org/license/isc-license-txt

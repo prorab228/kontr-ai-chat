@@ -11,6 +11,7 @@
 
 import { loadAiSettings, getCachedModels, getCachedModelLabels, getCachedModelContext, setCachedModels } from './settings.js';
 import { createKeyStorage } from './keyStorage.js';
+import { jsonrepair } from '../lib/jsonrepair/index.js';
 
 const CATALOG_URL = new URL('./providers.json', import.meta.url).href;
 const CUSTOM_MODELS_KEY = 'ai_custom_models';
@@ -67,14 +68,42 @@ export function deriveModelsUrl(baseUrl) {
     return `${clean}/models`;
 }
 
-function parseArguments(value) {
+function parseArguments(value, toolName = '', finishReason = null) {
     if (value == null || value === '') return {};
     if (typeof value === 'object') return value;
+
+    const text = String(value);
+    if (!text.trim()) return {};
+    const label = toolName ? ` «${toolName}»` : '';
+
+    const toObject = (source) => {
+        const parsed = JSON.parse(source);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+        throw new Error('ожидался JSON-объект');
+    };
+
     try {
-        const parsed = JSON.parse(value);
-        return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch (_) {
-        return {};
+        return toObject(text);
+    } catch (firstError) {
+        // Обрыв по лимиту токенов лечить нельзя: jsonrepair может «дорисовать»
+        // скобки, и в инструмент уйдёт молча неполный набор данных.
+        if (finishReason === 'length') {
+            throw new Error(
+                `Ответ модели оборван лимитом токенов: аргументы${label} — неполный JSON. ` +
+                'Увеличьте лимит токенов в настройках ИИ или разбейте задачу на части.'
+            );
+        }
+        try {
+            const parsed = toObject(jsonrepair(text));
+            console.warn(`[AI] Аргументы инструмента${label} были некорректным JSON и восстановлены.`);
+            return parsed;
+        } catch (repairError) {
+            throw new Error(
+                `Модель вернула невалидный JSON в аргументах${label}: ` +
+                `${repairError?.message || firstError?.message || 'ошибка разбора'}. ` +
+                'Попробуйте повторить запрос или выбрать другую модель.'
+            );
+        }
     }
 }
 
@@ -161,17 +190,18 @@ function normalizeResponse(data) {
     }
     if (typeof reasoning !== 'string') reasoning = '';
 
+    const finishReason = choice.finish_reason || null;
     const toolCalls = [];
     for (const call of message.tool_calls || []) {
         if (!call || !call.function || !call.function.name) continue;
         toolCalls.push({
             id: call.id || ('call_' + Math.random().toString(36).slice(2)),
             name: call.function.name,
-            args: parseArguments(call.function.arguments)
+            args: parseArguments(call.function.arguments, call.function.name, finishReason)
         });
     }
 
-    return { content, reasoning, toolCalls, usage: data.usage || null, finishReason: choice.finish_reason || null };
+    return { content, reasoning, toolCalls, usage: data.usage || null, finishReason };
 }
 
 /** Модели не для чата (эмбеддинги, распознавание речи и т.п.) — в списке не нужны. */
@@ -888,7 +918,11 @@ export class AiClient {
 
         const toolCalls = [...calls.values()]
             .filter((call) => call.name)
-            .map((call) => ({ id: call.id || ('call_' + Math.random().toString(36).slice(2)), name: call.name, args: parseArguments(call.args) }));
+            .map((call) => ({
+                id: call.id || ('call_' + Math.random().toString(36).slice(2)),
+                name: call.name,
+                args: parseArguments(call.args, call.name, finishReason)
+            }));
 
         return { content, reasoning, toolCalls, usage, finishReason };
     }
@@ -936,4 +970,4 @@ export class AiClient {
 }
 
 // Чистые функции — используются тестами и менеджером
-export { humanizeModelId, scoreModelName };
+export { humanizeModelId, scoreModelName, parseArguments };

@@ -8,4 +8,7 @@ KontrCAD: https://www.kontrcad.ru
 Tooltip library:
 https://github.com/prorab228/kontr-ai-chat/tree/main/src/lib/tooltip
 
+JSON repair library:
+https://github.com/josdejong/jsonrepair
+
 Third-party components: see THIRD_PARTY_NOTICES.md.
