@@ -115,13 +115,20 @@ export class TooltipManager {
         this._panelTarget = null;
     }
 
+    /** Цель ещё на странице, видима и имеет подсказку. */
+    _isTargetAlive(target) {
+        return Boolean(target?.isConnected
+            && target.hasAttribute?.('data-tooltip-title')
+            && target.getClientRects?.().length);
+    }
+
     // ── Hover (mouse) ────────────────────────────────────────────────
 
     onMouseOver(e) {
         if (!this._supportsHover) return;              // ← жёсткий guard
-        const target = e.target.closest('[data-tooltip-title]');
-        if (!target) return;
-        if (this._currentTarget === target) return;
+        const target = e.target.closest?.('[data-tooltip-title]') || null;
+        if (this._currentTarget && this._currentTarget !== target) this._hideImmediate();
+        if (!target || this._currentTarget === target) return;
 
         this._lastMouseEvent = e;
         this._currentTarget = target;
@@ -147,6 +154,11 @@ export class TooltipManager {
     onMouseMove(e) {
         this._lastMouseEvent = e;
         if (!this._supportsHover) return;
+        const target = this._currentTarget;
+        if (target && (!this._isTargetAlive(target) || !target.contains?.(e.target))) {
+            this._hideImmediate();
+            return;
+        }
         if (this._panelTarget) return; // панель привязана к элементу, не к курсору
         if (this.tooltipEl.style.display !== 'block') return;
 
@@ -159,6 +171,10 @@ export class TooltipManager {
     // ── Показ ────────────────────────────────────────────────────────
 
     _showAt(target, x, y) {
+        if (!this._isTargetAlive(target)) {
+            this._hideImmediate();
+            return;
+        }
         const cx = x ?? this._lastMouseEvent?.clientX ?? 0;
         const cy = y ?? this._lastMouseEvent?.clientY ?? 0;
 
@@ -201,21 +217,21 @@ export class TooltipManager {
     }
 
     async _revealAsync() {
-        if (!this._currentTarget || !this._lastMouseEvent) return;
+        if (!this._isTargetAlive(this._currentTarget) || !this._lastMouseEvent) return;
 
         const imgs = this.tooltipEl.querySelectorAll('img');
         if (imgs.length > 0) {
             await this._waitForImages(imgs);
-            if (!this._currentTarget) return;
+            if (!this._isTargetAlive(this._currentTarget)) return;
             await new Promise(r => requestAnimationFrame(r));
-            if (!this._currentTarget) return;
+            if (!this._isTargetAlive(this._currentTarget)) return;
         }
 
         this._reveal();
     }
 
     _reveal() {
-        if (!this._currentTarget || !this._lastMouseEvent) return;
+        if (!this._isTargetAlive(this._currentTarget) || !this._lastMouseEvent) return;
 
         if (this._panelTarget) {
             revealAndPosition(this.tooltipEl, {
